@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BedDouble, Compass, ExternalLink } from 'lucide-react';
+import { BedDouble, Compass, ExternalLink, Home } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
 
 export const ZaragozaGuideSection: React.FC = () => {
@@ -10,7 +10,7 @@ export const ZaragozaGuideSection: React.FC = () => {
     <section
       id="zaragoza"
       aria-labelledby="zaragoza-title"
-      className="relative w-full bg-[#FAF4EC] px-6 py-24 sm:py-28"
+      className="relative w-full border-t border-[#8CA5B8]/25 bg-[#FAF4EC] px-6 py-24 sm:py-28"
     >
       <div className="mx-auto max-w-4xl">
         <motion.div
@@ -34,7 +34,7 @@ export const ZaragozaGuideSection: React.FC = () => {
           </p>
         </motion.div>
 
-        {/* Bloque de Alojamiento */}
+        {/* Bloque de Alojamiento (4 hoteles en 2x2 + tarjeta Airbnb grupos) */}
         <div className="mt-14">
           <div className="mb-6 flex items-center justify-center gap-2 text-[#526A7D]">
             <BedDouble className="h-4 w-4 text-[#9D7B56]" strokeWidth={1.6} />
@@ -43,14 +43,14 @@ export const ZaragozaGuideSection: React.FC = () => {
             </h3>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2">
             {zaragozaGuide.hotels.map((hotel, idx) => (
               <motion.article
                 key={hotel.name}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.65, delay: idx * 0.08 }}
+                transition={{ duration: 0.65, delay: idx * 0.07 }}
                 className="flex flex-col justify-between border border-[#8CA5B8]/35 bg-[#F5EDE2]/55 p-6 text-center"
               >
                 <div>
@@ -82,6 +82,38 @@ export const ZaragozaGuideSection: React.FC = () => {
               </motion.article>
             ))}
           </div>
+
+          {/* Enlace Airbnb para grupos y familias */}
+          <motion.article
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, delay: 0.12 }}
+            className="mt-6 flex flex-col items-center justify-between gap-5 border border-[#8CA5B8]/40 bg-[#EBF0F4]/55 p-6 text-center sm:flex-row sm:px-8 sm:text-left"
+          >
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-1.5 font-body-editorial text-[10px] uppercase tracking-[0.26em] text-[#9D7B56]">
+                <Home className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>{zaragozaGuide.airbnbGroups.tag}</span>
+              </div>
+              <h4 className="font-body-editorial mt-1.5 text-xl font-medium text-[#24313E]">
+                {zaragozaGuide.airbnbGroups.title}
+              </h4>
+              <p className="font-body-editorial mt-1.5 text-base leading-relaxed text-[#384959]">
+                {zaragozaGuide.airbnbGroups.description}
+              </p>
+            </div>
+
+            <a
+              href={zaragozaGuide.airbnbGroups.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#526A7D]/45 bg-[#FAF4EC] px-6 py-2.5 font-body-editorial text-xs uppercase tracking-[0.24em] text-[#24313E] transition hover:border-[#526A7D] hover:bg-[#FAF4EC]/80"
+            >
+              <span>{zaragozaGuide.airbnbGroups.cta}</span>
+              <ExternalLink className="h-3.5 w-3.5 text-[#9D7B56]" />
+            </a>
+          </motion.article>
         </div>
 
         {/* Bloque Guía de la ciudad */}

@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
 import { EnvelopeIntro, type EnvelopeState } from './components/EnvelopeIntro';
 import { HeroSection } from './components/HeroSection';
+import { CountdownSection } from './components/CountdownSection';
 import { OurStorySection } from './components/OurStorySection';
 import { PreWeddingSection } from './components/PreWeddingSection';
 import { ScheduleSection } from './components/ScheduleSection';
-import { CountdownSection } from './components/CountdownSection';
 import { ZaragozaGuideSection } from './components/ZaragozaGuideSection';
 import { RsvpSection } from './components/RsvpSection';
 import { GiftsSection } from './components/GiftsSection';
@@ -40,11 +40,11 @@ export function App() {
       {/* Portada Hero con acuarela de La Seo (9 de octubre de 2027) */}
       <HeroSection isRevealed={isHeroRevealed} />
 
-      {/* Secciones editoriales en scroll continuo */}
+      {/* Cuenta atrás justo encima de Nuestra Historia */}
+      <CountdownSection />
       <OurStorySection />
       <PreWeddingSection />
       <ScheduleSection />
-      <CountdownSection />
       <ZaragozaGuideSection />
       <RsvpSection />
       <GiftsSection />

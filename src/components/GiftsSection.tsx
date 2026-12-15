@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Copy, Gift } from 'lucide-react';
+import { Check, Gift } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
 
 export const GiftsSection: React.FC = () => {
   const { gifts } = weddingConfig;
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = async () => {
+  const handleCopyIban = async () => {
     try {
       await navigator.clipboard.writeText(gifts.iban.replace(/\s+/g, ''));
       setCopied(true);
@@ -53,24 +53,22 @@ export const GiftsSection: React.FC = () => {
           <p className="font-body-editorial text-xs uppercase tracking-[0.28em] text-[#526A7D]">
             Titulares: {gifts.holder}
           </p>
-          <p className="font-body-editorial mt-2 text-lg tracking-[0.12em] text-[#24313E] sm:text-xl">
-            {gifts.iban}
-          </p>
+
           <button
             type="button"
-            onClick={handleCopy}
-            className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#526A7D]/45 bg-[#FAF4EC] px-5 py-2 font-body-editorial text-xs uppercase tracking-[0.26em] text-[#24313E] transition hover:border-[#526A7D] hover:bg-[#EBF0F4]"
+            onClick={handleCopyIban}
+            title="Pulsa para copiar el IBAN"
+            aria-label={`Copiar número de cuenta ${gifts.iban}`}
+            className="mt-2.5 inline-flex cursor-pointer flex-col items-center rounded-md px-3 py-1.5 transition hover:bg-[#EBF0F4]/70 focus:outline-none"
           >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#526A7D]" />
-                <span>IBAN copiado</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5 text-[#9D7B56]" />
-                <span>Copiar número de cuenta</span>
-              </>
+            <span className="font-body-editorial text-lg tracking-[0.12em] text-[#24313E] sm:text-xl">
+              {gifts.iban}
+            </span>
+            {copied && (
+              <span className="mt-1.5 inline-flex items-center gap-1 font-body-editorial text-xs italic text-[#526A7D]">
+                <Check className="h-3.5 w-3.5 text-[#9D7B56]" />
+                <span>Copiado</span>
+              </span>
             )}
           </button>
         </div>

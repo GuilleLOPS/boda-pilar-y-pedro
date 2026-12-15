@@ -148,7 +148,22 @@ export const weddingConfig = {
         distance: 'A 3 min a pie de La Seo',
         note: 'Junto a la Plaza del Pilar, perfecto si priorizáis estar a un paso de la iglesia.',
       },
+      {
+        name: 'B&B HOTEL Zaragoza Centro',
+        tag: 'Práctico y cómodo',
+        distance: 'Junto al Puente de Piedra · ~7 min de La Seo',
+        note: 'Calle de Sobrarbe, 2. Buena opción práctica y económica a un paseo del casco histórico.',
+        url: 'https://www.hotel-bb.com/es/hotel/zaragoza-centro',
+      },
     ] as StayOption[],
+    airbnbGroups: {
+      tag: 'Grupos y familias',
+      title: 'Apartamentos en Airbnb para grupos',
+      description:
+        'Si venís varios amigos o en familia y preferís compartir piso en el centro o junto a la Plaza del Pilar, hay muy buenas opciones para grupos del 8 al 10 de octubre.',
+      url: 'https://www.airbnb.es/s/Zaragoza--Espa%C3%B1a/homes?checkin=2027-10-08&checkout=2027-10-10&adults=4',
+      cta: 'Buscar pisos en Airbnb',
+    },
     spots: [
       {
         title: 'El Tubo y Plaza Santa Marta',

@@ -14,8 +14,8 @@ interface HeroSectionProps {
  * sobre la bóveda superior e indicador inferior que enlaza con la historia.
  */
 export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
-  const scrollToStory = () => {
-    const el = document.getElementById('historia');
+  const scrollToNext = () => {
+    const el = document.getElementById('cuenta-atras') ?? document.getElementById('historia');
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -117,7 +117,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
       {/* Indicador inferior interactivo para deslizar hacia las siguientes secciones */}
       <motion.button
         type="button"
-        onClick={scrollToStory}
+        onClick={scrollToNext}
         initial={{ opacity: 0, y: 8 }}
         animate={{
           opacity: isRevealed ? 1 : 0,

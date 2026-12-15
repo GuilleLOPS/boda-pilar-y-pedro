@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Minus, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
 
-type AttendanceChoice = 'yes' | 'no';
+type BinaryChoice = 'yes' | 'no';
 
 export const RsvpSection: React.FC = () => {
   const { rsvp } = weddingConfig;
 
   const [fullName, setFullName] = useState('');
   const [contact, setContact] = useState('');
-  const [weddingAttendance, setWeddingAttendance] = useState<AttendanceChoice>('yes');
+  const [weddingAttendance, setWeddingAttendance] = useState<BinaryChoice>('yes');
   const [preWeddingAttendance, setPreWeddingAttendance] =
-    useState<AttendanceChoice>('yes');
-  const [guestsCount, setGuestsCount] = useState(1);
-  const [companions, setCompanions] = useState('');
-  const [allergies, setAllergies] = useState('');
+    useState<BinaryChoice>('yes');
+  const [hasPlusOne, setHasPlusOne] = useState<BinaryChoice>('no');
+  const [plusOneName, setPlusOneName] = useState('');
+  const [mainAllergies, setMainAllergies] = useState('');
+  const [plusOneAllergies, setPlusOneAllergies] = useState('');
   const [song, setSong] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -68,12 +69,14 @@ export const RsvpSection: React.FC = () => {
                   ? 'Hemos anotado tu confirmación para celebrar con nosotros el 9 de octubre en Zaragoza.'
                   : 'Sentimos mucho que no puedas venir. ¡Te tendremos muy presente ese día!'}
               </p>
-              <div className="mt-5 space-y-1 border-y border-[#8CA5B8]/25 py-4 font-body-editorial text-sm text-[#526A7D]">
+              <div className="mt-5 space-y-1.5 border-y border-[#8CA5B8]/25 py-4 font-body-editorial text-sm text-[#526A7D]">
                 <p>
                   Boda (Sábado 9):{' '}
                   <strong className="font-medium text-[#24313E]">
                     {weddingAttendance === 'yes'
-                      ? `Sí (${guestsCount} ${guestsCount === 1 ? 'persona' : 'personas'})`
+                      ? hasPlusOne === 'yes'
+                        ? `Sí, 2 personas${plusOneName.trim() ? ` (con ${plusOneName.trim()})` : ' (+1)'}`
+                        : 'Sí, 1 persona'
                       : 'No podré asistir'}
                   </strong>
                 </p>
@@ -195,87 +198,106 @@ export const RsvpSection: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Número de asistentes y nombres */}
-                  <div className="grid items-end gap-5 sm:grid-cols-12">
-                    <div className="sm:col-span-5">
-                      <span className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]">
-                        Total asistentes
-                      </span>
-                      <div className="mt-2 flex items-center justify-between border border-[#8CA5B8]/45 px-3 py-1.5">
+                  {/* ¿Vienes con +1? (Sí / No, máximo 1 acompañante) */}
+                  <div>
+                    <span className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]">
+                      ¿Vienes con +1?
+                    </span>
+                    <div className="mt-2.5 grid grid-cols-2 gap-3">
+                      {(
+                        [
+                          { id: 'no', label: 'No' },
+                          { id: 'yes', label: 'Sí' },
+                        ] as const
+                      ).map((opt) => (
                         <button
+                          key={opt.id}
                           type="button"
-                          aria-label="Restar asistente"
-                          onClick={() => setGuestsCount((c) => Math.max(1, c - 1))}
-                          className="cursor-pointer p-1 text-[#526A7D] hover:text-[#24313E]"
+                          onClick={() => setHasPlusOne(opt.id)}
+                          className={`cursor-pointer border px-4 py-2.5 font-body-editorial text-base transition ${
+                            hasPlusOne === opt.id
+                              ? 'border-[#526A7D] bg-[#526A7D] text-[#FAF4EC]'
+                              : 'border-[#8CA5B8]/45 bg-transparent text-[#24313E] hover:border-[#526A7D]'
+                          }`}
                         >
-                          <Minus className="h-3.5 w-3.5" />
+                          {opt.label}
                         </button>
-                        <span className="font-body-editorial text-lg font-medium text-[#24313E]">
-                          {guestsCount}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label="Añadir asistente"
-                          onClick={() => setGuestsCount((c) => Math.min(8, c + 1))}
-                          className="cursor-pointer p-1 text-[#526A7D] hover:text-[#24313E]"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="sm:col-span-7">
-                      <label
-                        htmlFor="rsvp-companions"
-                        className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                      >
-                        {guestsCount > 1 ? 'Nombre de acompañantes' : 'Acompañante (opcional)'}
-                      </label>
-                      <input
-                        id="rsvp-companions"
-                        type="text"
-                        value={companions}
-                        onChange={(e) => setCompanions(e.target.value)}
-                        placeholder="Nombres si vienes acompañado/a"
-                        className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                      />
+                      ))}
                     </div>
                   </div>
 
-                  {/* Alergias y canción */}
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="rsvp-allergies"
-                        className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                      >
-                        Alergias o menú especial
-                      </label>
-                      <input
-                        id="rsvp-allergies"
-                        type="text"
-                        value={allergies}
-                        onChange={(e) => setAllergies(e.target.value)}
-                        placeholder="Celíaco, vegetariano, sin..."
-                        className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                      />
+                  {/* Alergias persona principal */}
+                  <div>
+                    <label
+                      htmlFor="rsvp-main-allergies"
+                      className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
+                    >
+                      Alergias o menú especial (persona principal)
+                    </label>
+                    <input
+                      id="rsvp-main-allergies"
+                      type="text"
+                      value={mainAllergies}
+                      onChange={(e) => setMainAllergies(e.target.value)}
+                      placeholder="Celíaco, vegetariano, intolerancias..."
+                      className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
+                    />
+                  </div>
+
+                  {/* Campos del acompañante si clica en Sí (+1) */}
+                  {hasPlusOne === 'yes' && (
+                    <div className="grid gap-5 border-l-2 border-[#9D7B56]/45 pl-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="rsvp-plusone-name"
+                          className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
+                        >
+                          Nombre del acompañante
+                        </label>
+                        <input
+                          id="rsvp-plusone-name"
+                          type="text"
+                          value={plusOneName}
+                          onChange={(e) => setPlusOneName(e.target.value)}
+                          placeholder="Nombre y apellidos"
+                          className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="rsvp-plusone-allergies"
+                          className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
+                        >
+                          Alergias del acompañante
+                        </label>
+                        <input
+                          id="rsvp-plusone-allergies"
+                          type="text"
+                          value={plusOneAllergies}
+                          onChange={(e) => setPlusOneAllergies(e.target.value)}
+                          placeholder="Celíaco, vegetariano, sin..."
+                          className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label
-                        htmlFor="rsvp-song"
-                        className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                      >
-                        Canción para el baile
-                      </label>
-                      <input
-                        id="rsvp-song"
-                        type="text"
-                        value={song}
-                        onChange={(e) => setSong(e.target.value)}
-                        placeholder="¿Qué tema no puede faltar?"
-                        className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                      />
-                    </div>
+                  )}
+
+                  {/* Canción para el baile */}
+                  <div>
+                    <label
+                      htmlFor="rsvp-song"
+                      className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
+                    >
+                      Canción para el baile
+                    </label>
+                    <input
+                      id="rsvp-song"
+                      type="text"
+                      value={song}
+                      onChange={(e) => setSong(e.target.value)}
+                      placeholder="¿Qué tema no puede faltar?"
+                      className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
+                    />
                   </div>
                 </>
               )}

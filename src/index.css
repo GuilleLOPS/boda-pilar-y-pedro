@@ -70,3 +70,30 @@
     );
   }
 }
+
+/* Continuous left-to-right dynamic gallery marquee */
+@keyframes marqueeLeftToRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.marquee-track-ltr {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeftToRight 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track-ltr {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track-ltr {
+    animation: none;
+  }
+}

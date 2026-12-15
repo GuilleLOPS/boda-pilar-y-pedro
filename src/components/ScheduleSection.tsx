@@ -10,7 +10,7 @@ export const ScheduleSection: React.FC = () => {
     <section
       id="itinerario"
       aria-labelledby="itinerario-title"
-      className="relative w-full bg-[#FAF4EC] px-6 py-24 sm:py-28"
+      className="relative w-full overflow-hidden bg-[#FAF4EC] px-6 py-24 sm:py-28"
     >
       <div className="mx-auto max-w-3xl">
         <motion.div
@@ -34,33 +34,51 @@ export const ScheduleSection: React.FC = () => {
           </p>
         </motion.div>
 
-        {/* Línea temporal vertical */}
+        {/* Línea temporal vertical animada */}
         <div className="relative mx-auto mt-14 max-w-xl">
-          <div
+          <motion.div
             aria-hidden="true"
-            className="absolute top-2 bottom-2 left-[19px] w-px bg-gradient-to-b from-transparent via-[#8CA5B8]/65 to-transparent sm:left-1/2 sm:-translate-x-1/2"
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'top' }}
+            className="absolute top-2 bottom-2 left-[19px] w-px bg-gradient-to-b from-transparent via-[#8CA5B8]/70 to-transparent sm:left-1/2 sm:-translate-x-1/2"
           />
 
           <ol className="space-y-12">
             {schedule.events.map((event, idx) => {
               const isLeftDesktop = idx % 2 === 0;
               return (
-                <motion.li
+                <li
                   key={`${event.time}-${event.title}`}
-                  initial={{ opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.7, delay: idx * 0.06 }}
                   className="relative pl-12 sm:grid sm:grid-cols-2 sm:gap-10 sm:pl-0"
                 >
-                  {/* Marcador circular */}
-                  <span
+                  {/* Marcador circular con entrada elástica */}
+                  <motion.span
                     aria-hidden="true"
-                    className="absolute top-1.5 left-[13px] z-10 h-3 w-3 rounded-full border-2 border-[#9D7B56] bg-[#FAF4EC] sm:left-1/2 sm:-translate-x-1/2"
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 260,
+                      damping: 18,
+                      delay: 0.12 + idx * 0.08,
+                    }}
+                    className="absolute top-1.5 left-[13px] z-10 h-3 w-3 rounded-full border-2 border-[#9D7B56] bg-[#FAF4EC] shadow-[0_0_0_4px_rgba(250,244,236,0.9)] sm:left-1/2 sm:-translate-x-1/2"
                   />
 
-                  {/* Columna de hora y título */}
-                  <div
+                  {/* Columna de hora y título deslizando hacia la línea central */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isLeftDesktop ? -26 : 26, y: 12 }}
+                    whileInView={{ opacity: 1, x: 0, y: 0 }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{
+                      duration: 0.75,
+                      delay: 0.08 + idx * 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                     className={
                       isLeftDesktop
                         ? 'sm:pr-4 sm:text-right'
@@ -76,10 +94,18 @@ export const ScheduleSection: React.FC = () => {
                     <p className="font-body-editorial text-base italic text-[#526A7D]">
                       {event.venue}
                     </p>
-                  </div>
+                  </motion.div>
 
-                  {/* Columna de detalle y mapa */}
-                  <div
+                  {/* Columna de detalle y mapa deslizando desde el lado opuesto */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isLeftDesktop ? 26 : -26, y: 12 }}
+                    whileInView={{ opacity: 1, x: 0, y: 0 }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{
+                      duration: 0.75,
+                      delay: 0.14 + idx * 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                     className={
                       isLeftDesktop
                         ? 'mt-2 sm:mt-0 sm:pl-4 sm:text-left'
@@ -100,15 +126,15 @@ export const ScheduleSection: React.FC = () => {
                           href={event.mapsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#8CA5B8]/60 bg-[#EBF0F4]/60 px-4 py-1.5 font-body-editorial text-[11px] uppercase tracking-[0.24em] text-[#24313E] transition-colors hover:border-[#526A7D] hover:bg-[#EBF0F4]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#8CA5B8]/60 bg-[#EBF0F4]/60 px-4 py-1.5 font-body-editorial text-[11px] uppercase tracking-[0.24em] text-[#24313E] transition-all hover:scale-[1.02] hover:border-[#526A7D] hover:bg-[#EBF0F4]"
                         >
                           <MapPin className="h-3 w-3 text-[#9D7B56]" strokeWidth={1.75} />
                           <span>Cómo llegar</span>
                         </a>
                       </div>
                     )}
-                  </div>
-                </motion.li>
+                  </motion.div>
+                </li>
               );
             })}
           </ol>

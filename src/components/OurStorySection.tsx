@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import story1 from '../assets/story-1.jpg';
 import story2 from '../assets/story-2.jpg';
 import story3 from '../assets/story-3.jpg';
@@ -12,22 +11,19 @@ const GALLERY_PHOTOS = [
   { src: story3, caption: 'Por todo lo que viene' },
 ];
 
+// Dos bloques de 6 tarjetas por mitad para que el bucle infinito izquierda→derecha no tenga huecos ni en monitores anchos
+const MARQUEE_HALF = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
+
 export const OurStorySection: React.FC = () => {
   const { story } = weddingConfig;
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const prevSlide = () =>
-    setActiveIndex((prev) => (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length);
-  const nextSlide = () =>
-    setActiveIndex((prev) => (prev + 1) % GALLERY_PHOTOS.length);
 
   return (
     <section
       id="historia"
       aria-labelledby="historia-title"
-      className="relative w-full bg-[#FAF4EC] px-6 py-24 sm:py-28"
+      className="relative w-full overflow-hidden bg-[#FAF4EC] py-24 sm:py-28"
     >
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-4xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -46,94 +42,74 @@ export const OurStorySection: React.FC = () => {
           </h2>
         </motion.div>
 
-        <div className="mt-14 grid items-center gap-12 md:grid-cols-12 md:gap-14">
-          {/* Capítulos editoriales con capitular */}
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
-            className="space-y-10 md:col-span-6"
-          >
-            {story.chapters.map((chapter) => (
-              <article key={chapter.heading}>
-                <h3 className="font-body-editorial text-sm uppercase tracking-[0.3em] text-[#9D7B56]">
-                  {chapter.heading}
-                </h3>
-                <p className="font-body-editorial mt-3 text-lg leading-relaxed text-[#2F3F4F] sm:text-[1.2rem]">
-                  <span className="font-script float-left mr-3 pt-1 text-5xl leading-[0.78] text-[#526A7D]">
-                    {chapter.text.charAt(0)}
-                  </span>
-                  {chapter.text.slice(1)}
-                </p>
-              </article>
-            ))}
-          </motion.div>
+        {/* Dos capítulos editoriales con letra capitular */}
+        <div className="mt-14 grid gap-10 md:grid-cols-2 md:gap-14">
+          {story.chapters.map((chapter, idx) => (
+            <motion.article
+              key={chapter.heading}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.75, delay: idx * 0.12 }}
+            >
+              <h3 className="font-body-editorial text-sm uppercase tracking-[0.3em] text-[#9D7B56]">
+                {chapter.heading}
+              </h3>
+              <p className="font-body-editorial mt-3 text-lg leading-relaxed text-[#2F3F4F] sm:text-[1.2rem]">
+                <span className="font-script float-left mr-3 pt-1 text-5xl leading-[0.78] text-[#526A7D]">
+                  {chapter.text.charAt(0)}
+                </span>
+                {chapter.text.slice(1)}
+              </p>
+            </motion.article>
+          ))}
+        </div>
+      </div>
 
-          {/* Carrusel editorial de fotografías */}
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.85, delay: 0.1 }}
-            className="md:col-span-6"
-          >
-            <div className="relative mx-auto max-w-sm border border-[#8CA5B8]/35 bg-[#F5EDE2] p-3 shadow-[0_14px_40px_rgba(36,49,62,0.08)]">
-              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EBF0F4]">
-                {GALLERY_PHOTOS.map((photo, idx) => (
-                  <img
-                    key={photo.caption}
-                    src={photo.src}
-                    alt={photo.caption}
-                    className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ${
-                      idx === activeIndex
-                        ? 'scale-100 opacity-100'
-                        : 'pointer-events-none scale-105 opacity-0'
-                    }`}
-                  />
-                ))}
+      {/* Galería dinámica continua pasando de izquierda a derecha */}
+      <div
+        className="marquee-wrapper relative mt-14 w-full overflow-hidden py-4"
+        aria-label="Galería de fotografías de Pilar y Pedro"
+      >
+        {/* Difuminado sutil en bordes izquierdo y derecho */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#FAF4EC] to-transparent sm:w-24"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#FAF4EC] to-transparent sm:w-24"
+        />
 
-                {/* Controles sutiles de carrusel */}
-                <button
-                  type="button"
-                  onClick={prevSlide}
-                  aria-label="Foto anterior"
-                  className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FAF4EC]/60 bg-[#FAF4EC]/75 text-[#24313E] backdrop-blur-sm transition hover:bg-[#FAF4EC]"
+        <div className="marquee-track-ltr">
+          {[0, 1].map((dupIndex) => (
+            <div
+              key={dupIndex}
+              aria-hidden={dupIndex === 1}
+              className="flex shrink-0 items-center gap-6 pr-6 sm:gap-8 sm:pr-8"
+            >
+              {MARQUEE_HALF.map((photo, idx) => (
+                <figure
+                  key={`${dupIndex}-${idx}-${photo.caption}`}
+                  className={`group w-[235px] shrink-0 border border-[#8CA5B8]/35 bg-[#F5EDE2] p-2.5 shadow-[0_14px_34px_rgba(36,49,62,0.08)] transition-transform duration-500 hover:-translate-y-1.5 sm:w-[275px] md:w-[300px] ${
+                    idx % 2 === 1 ? 'sm:translate-y-3' : ''
+                  }`}
                 >
-                  <ChevronLeft className="h-4 w-4" strokeWidth={1.6} />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  aria-label="Foto siguiente"
-                  className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#FAF4EC]/60 bg-[#FAF4EC]/75 text-[#24313E] backdrop-blur-sm transition hover:bg-[#FAF4EC]"
-                >
-                  <ChevronRight className="h-4 w-4" strokeWidth={1.6} />
-                </button>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between px-1">
-                <p className="font-body-editorial text-sm italic text-[#526A7D]">
-                  {GALLERY_PHOTOS[activeIndex].caption}
-                </p>
-                <div className="flex items-center gap-1.5">
-                  {GALLERY_PHOTOS.map((photo, idx) => (
-                    <button
-                      key={photo.caption}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      aria-label={`Ver foto ${idx + 1}`}
-                      className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                        idx === activeIndex
-                          ? 'w-5 bg-[#526A7D]'
-                          : 'w-1.5 bg-[#8CA5B8]/50 hover:bg-[#8CA5B8]'
-                      }`}
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EBF0F4]">
+                    <img
+                      src={photo.src}
+                      alt={photo.caption}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                  ))}
-                </div>
-              </div>
+                  </div>
+                  <figcaption className="mt-2.5 text-center font-body-editorial text-sm italic text-[#526A7D]">
+                    {photo.caption}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
-          </motion.div>
+          ))}
         </div>
       </div>
     </section>
