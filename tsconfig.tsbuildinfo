@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/audiotoggle.tsx","./src/components/envelopeintro.tsx","./src/components/herosection.tsx","./src/components/waxseal.tsx","./src/config/weddingconfig.ts","./src/hooks/useweddingaudio.ts"],"version":"5.8.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/audiotoggle.tsx","./src/components/envelopeintro.tsx","./src/components/herosection.tsx","./src/config/weddingconfig.ts","./src/hooks/useweddingaudio.ts"],"version":"5.8.3"}

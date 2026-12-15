@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { EnvelopeIntro, type EnvelopeState } from './components/EnvelopeIntro';
 import { HeroSection } from './components/HeroSection';
 import { AudioToggle } from './components/AudioToggle';
@@ -6,41 +6,22 @@ import { useWeddingAudio } from './hooks/useWeddingAudio';
 
 export function App() {
   const [envelopeState, setEnvelopeState] = useState<EnvelopeState>('closed');
-  const openTimerRef = useRef<number | null>(null);
   const { hasStarted, isMuted, startAudio, toggleMute } = useWeddingAudio();
 
-  useEffect(() => {
-    return () => {
-      if (openTimerRef.current !== null) {
-        window.clearTimeout(openTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleOpenEnvelope = useCallback(() => {
-    if (envelopeState !== 'closed') return;
-
+  const handleStartOpening = useCallback(() => {
     startAudio();
     setEnvelopeState('opening');
+  }, [startAudio]);
 
-    if (openTimerRef.current !== null) {
-      window.clearTimeout(openTimerRef.current);
-    }
-
-    openTimerRef.current = window.setTimeout(() => {
-      setEnvelopeState('opened');
-    }, 2150);
-  }, [envelopeState, startAudio]);
-
-  const handleReplayEnvelope = useCallback(() => {
-    if (openTimerRef.current !== null) {
-      window.clearTimeout(openTimerRef.current);
-      openTimerRef.current = null;
-    }
-    setEnvelopeState('closed');
+  const handleStartFading = useCallback(() => {
+    setEnvelopeState((prev) => (prev === 'opened' ? 'opened' : 'fading'));
   }, []);
 
-  const isHeroRevealed = envelopeState === 'opened';
+  const handleOpened = useCallback(() => {
+    setEnvelopeState('opened');
+  }, []);
+
+  const isHeroRevealed = envelopeState === 'fading' || envelopeState === 'opened';
 
   return (
     <main className="relative min-h-[100dvh] w-full bg-[#FAF4EC]">
@@ -48,11 +29,8 @@ export function App() {
       <div className="paper-grain-overlay" aria-hidden="true" />
       <div className="warm-vignette" aria-hidden="true" />
 
-      {/* Fase 1: Portada Hero con acuarela de La Seo */}
-      <HeroSection
-        isRevealed={isHeroRevealed}
-        onReplayEnvelope={handleReplayEnvelope}
-      />
+      {/* Portada Hero con acuarela de La Seo */}
+      <HeroSection isRevealed={isHeroRevealed} />
 
       {/*
         Fase 2 (próximamente):
@@ -63,12 +41,17 @@ export function App() {
         - Alojamiento, FAQ, Mesa de regalos & Footer
       */}
 
-      {/* Sobre azul empolvado a pantalla completa */}
-      <EnvelopeIntro state={envelopeState} onOpen={handleOpenEnvelope} />
+      {/* Sobre macro azul empolvado + sello real P&P (vídeo MP4) */}
+      <EnvelopeIntro
+        state={envelopeState}
+        onStartOpening={handleStartOpening}
+        onStartFading={handleStartFading}
+        onOpened={handleOpened}
+      />
 
       {/* Control flotante de música de fondo */}
       <AudioToggle
-        visible={hasStarted && envelopeState === 'opened'}
+        visible={hasStarted && isHeroRevealed}
         isMuted={isMuted}
         onToggle={toggleMute}
       />
