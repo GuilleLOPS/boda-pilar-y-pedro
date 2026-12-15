@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { weddingConfig } from '../config/weddingConfig';
+import { AddToCalendarButton } from './AddToCalendarButton';
 
 interface TimeLeft {
   days: number;
@@ -45,10 +46,10 @@ export const CountdownSection: React.FC = () => {
       className="relative w-full bg-[#526A7D] px-6 py-20 text-[#FAF4EC] sm:py-24"
     >
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.8 }}
+        viewport={{ once: true, amount: 0.02 }}
+        transition={{ duration: 0.65 }}
         className="mx-auto max-w-3xl text-center"
       >
         <p className="font-body-editorial text-[11px] uppercase tracking-[0.4em] text-[#FAF4EC]/75 sm:text-xs">
@@ -72,6 +73,10 @@ export const CountdownSection: React.FC = () => {
               </span>
             </div>
           ))}
+        </div>
+
+        <div className="mt-9">
+          <AddToCalendarButton variant="dark" />
         </div>
       </motion.div>
     </section>

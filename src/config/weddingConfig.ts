@@ -99,7 +99,7 @@ export const weddingConfig = {
         venue: 'NH Collection Gran Hotel de Zaragoza',
         address: 'Calle de Joaquín Costa, 5 · Zaragoza',
         description:
-          'A diez minutos caminando desde La Seo. Primer brindis, aperitivos y música en directo.',
+          'A 12 minutos caminando (900 m) desde La Seo por el centro histórico. Primer brindis, aperitivos y música en directo.',
         mapsUrl:
           'https://www.google.com/maps/search/?api=1&query=NH+Collection+Gran+Hotel+Calle+de+Joaquin+Costa+5+Zaragoza',
       },

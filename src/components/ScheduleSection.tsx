@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
+import { WalkingRouteMap } from './WalkingRouteMap';
 
 export const ScheduleSection: React.FC = () => {
   const { schedule } = weddingConfig;
@@ -139,6 +140,8 @@ export const ScheduleSection: React.FC = () => {
             })}
           </ol>
         </div>
+
+        <WalkingRouteMap />
       </div>
     </section>
   );
