@@ -11,11 +11,17 @@ interface HeroSectionProps {
  * Portada Hero fiel al estilo editorial ligero de africa-demo.thedigitalyes.com:
  * acuarela de La Seo a toda altura (con bordes difuminados al marfil en PC),
  * fecha en Cormorant Infant con tracking amplio, nombres en caligrafía ligera
- * sobre la bóveda superior e indicador inferior limpio.
+ * sobre la bóveda superior e indicador inferior que enlaza con la historia.
  */
 export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
+  const scrollToStory = () => {
+    const el = document.getElementById('historia');
+    el?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section
+      id="inicio"
       aria-label="Portada de la boda de Pilar y Pedro"
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#FAF4EC]"
     >
@@ -45,12 +51,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
             }}
           />
 
-          {/* Degradado inferior suave */}
+          {/* Degradado inferior suave para transición natural hacia Nuestra Historia */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[16%]"
             style={{
               background:
-                'linear-gradient(to top, rgba(250,244,236,0.75) 0%, rgba(250,244,236,0) 100%)',
+                'linear-gradient(to top, rgba(250,244,236,0.92) 0%, rgba(250,244,236,0.38) 55%, rgba(250,244,236,0) 100%)',
             }}
           />
         </motion.div>
@@ -74,9 +80,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
             y: isRevealed ? 0 : 10,
           }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="font-body-editorial text-[11px] font-normal uppercase tracking-[0.38em] text-[#3B4F61]/80 sm:text-xs md:tracking-[0.44em]"
+          className="font-body-editorial text-[11px] font-normal uppercase tracking-[0.38em] text-[#3B4F61]/85 sm:text-xs md:tracking-[0.44em]"
         >
-          Viernes, 8 de octubre de 2027
+          {weddingConfig.date.eyebrow}
         </motion.p>
 
         <motion.h1
@@ -104,25 +110,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
           transition={{ duration: 0.75, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="font-body-editorial mt-2 text-[11px] italic tracking-[0.22em] text-[#4A5F71]/90 sm:text-sm"
         >
-          La Seo · Gran Hotel · Zaragoza
+          {weddingConfig.location.subtitle}
         </motion.p>
       </header>
 
-      {/* Indicador inferior minimalista estilo africa-demo (texto fino + línea vertical 48px) */}
-      <motion.div
+      {/* Indicador inferior interactivo para deslizar hacia las siguientes secciones */}
+      <motion.button
+        type="button"
+        onClick={scrollToStory}
         initial={{ opacity: 0, y: 8 }}
         animate={{
           opacity: isRevealed ? 1 : 0,
           y: isRevealed ? 0 : 8,
         }}
         transition={{ duration: 0.75, delay: 0.42 }}
-        className="pointer-events-none relative z-20 mb-3 flex flex-col items-center gap-2.5"
+        className="group relative z-20 mb-2 flex cursor-pointer flex-col items-center gap-2 focus:outline-none"
       >
-        <span className="font-body-editorial rounded-full bg-[#FAF4EC]/75 px-3 py-0.5 text-[10px] uppercase tracking-[0.4em] text-[#24313E]/85 backdrop-blur-[2px] md:text-xs">
-          {weddingConfig.date.short}
+        <span className="font-body-editorial rounded-full bg-[#FAF4EC]/80 px-3.5 py-0.5 text-[10px] uppercase tracking-[0.38em] text-[#24313E]/85 backdrop-blur-[2px] transition-colors group-hover:text-[#9D7B56] md:text-xs">
+          Desliza · {weddingConfig.date.short}
         </span>
-        <span className="block h-10 w-px bg-[#24313E]/70 sm:h-12" />
-      </motion.div>
+        <span className="block h-10 w-px bg-[#24313E]/70 transition-all duration-300 group-hover:h-12 group-hover:bg-[#9D7B56] sm:h-12" />
+      </motion.button>
     </section>
   );
 };

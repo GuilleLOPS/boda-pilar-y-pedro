@@ -1,6 +1,14 @@
 import { useCallback, useState } from 'react';
 import { EnvelopeIntro, type EnvelopeState } from './components/EnvelopeIntro';
 import { HeroSection } from './components/HeroSection';
+import { OurStorySection } from './components/OurStorySection';
+import { PreWeddingSection } from './components/PreWeddingSection';
+import { ScheduleSection } from './components/ScheduleSection';
+import { CountdownSection } from './components/CountdownSection';
+import { ZaragozaGuideSection } from './components/ZaragozaGuideSection';
+import { RsvpSection } from './components/RsvpSection';
+import { GiftsSection } from './components/GiftsSection';
+import { FooterSection } from './components/FooterSection';
 import { AudioToggle } from './components/AudioToggle';
 import { useWeddingAudio } from './hooks/useWeddingAudio';
 
@@ -29,17 +37,18 @@ export function App() {
       <div className="paper-grain-overlay" aria-hidden="true" />
       <div className="warm-vignette" aria-hidden="true" />
 
-      {/* Portada Hero con acuarela de La Seo */}
+      {/* Portada Hero con acuarela de La Seo (9 de octubre de 2027) */}
       <HeroSection isRevealed={isHeroRevealed} />
 
-      {/*
-        Fase 2 (próximamente):
-        - Nuestra Historia & Galería de fotos
-        - Itinerario & Mapas (La Seo · Gran Hotel)
-        - Confirmación de asistencia (RSVP)
-        - Dress Code & Cuenta atrás
-        - Alojamiento, FAQ, Mesa de regalos & Footer
-      */}
+      {/* Secciones editoriales en scroll continuo */}
+      <OurStorySection />
+      <PreWeddingSection />
+      <ScheduleSection />
+      <CountdownSection />
+      <ZaragozaGuideSection />
+      <RsvpSection />
+      <GiftsSection />
+      <FooterSection />
 
       {/* Sobre macro azul empolvado + sello real P&P (vídeo MP4) */}
       <EnvelopeIntro
