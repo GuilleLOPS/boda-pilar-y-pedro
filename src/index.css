@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+:root {
+  --paper-ivory: #faf4ec;
+  --paper-ivory-soft: #f5ede2;
+  --dusty-blue-light: #aebfd0;
+  --dusty-blue: #8ca5b8;
+  --dusty-blue-mid: #7892a6;
+  --dusty-blue-deep: #5b7488;
+  --ink-slate: #2b3642;
+  --ink-muted: #4b5f71;
+  --antique-gold: #b69158;
+  --pearl-wax-light: #faf9f6;
+  --pearl-wax-mid: #e4e2dc;
+  --pearl-wax-shadow: #b8bdc6;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper-ivory);
+    color: var(--ink-slate);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-script {
+  font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+}
+
+.font-serif-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-sans-tracking {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Global subtle paper grain & warm stationery vignette (inspired by The Digital Yes) */
+.paper-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.warm-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  box-shadow: inset 0 0 110px rgba(72, 92, 112, 0.09);
+}
+
+/* 3D envelope helpers */
+.perspective-envelope {
+  perspective: 1650px;
+  perspective-origin: 50% 38%;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Cotton paper texture for the dusty-blue envelope */
+.cotton-paper-surface {
+  background-color: #88a1b5;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(182, 200, 214, 0.42) 0%, rgba(136, 161, 181, 0.12) 55%, rgba(88, 114, 136, 0.34) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+/* Soft horizontal feather mask for desktop portrait watercolor on warm ivory */
+@media (min-width: 768px) {
+  .hero-watercolor-mask {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.55) 6%,
+      black 15%,
+      black 85%,
+      rgba(0, 0, 0, 0.55) 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.55) 6%,
+      black 15%,
+      black 85%,
+      rgba(0, 0, 0, 0.55) 94%,
+      transparent 100%
+    );
+  }
+}
+
+@keyframes subtleSealPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 10px 18px rgba(34, 52, 68, 0.34));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 14px 24px rgba(34, 52, 68, 0.42));
+    transform: scale(1.018);
+  }
+}
+
+.seal-breathe {
+  animation: subtleSealPulse 3.6s ease-in-out infinite;
+}
