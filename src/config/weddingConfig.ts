@@ -20,7 +20,7 @@ export const weddingConfig = {
     subtitle: 'La Seo  ·  Gran Hotel',
   },
   audio: {
-    src: '/audio/wedding-theme.wav',
+    src: `${import.meta.env.BASE_URL}audio/wedding-theme.wav`,
     defaultVolume: 0.36,
   },
 } as const;
