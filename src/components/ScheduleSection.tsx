@@ -11,7 +11,7 @@ export const ScheduleSection: React.FC = () => {
     <section
       id="itinerario"
       aria-labelledby="itinerario-title"
-      className="relative w-full overflow-hidden bg-[#FAF4EC] px-6 py-24 sm:py-28"
+      className="relative w-full overflow-x-clip bg-[#FAF4EC] px-4 py-24 sm:px-6 sm:py-28"
     >
       <div className="mx-auto max-w-3xl">
         <motion.div
@@ -140,9 +140,9 @@ export const ScheduleSection: React.FC = () => {
             })}
           </ol>
         </div>
-
-        <WalkingRouteMap />
       </div>
+
+      <WalkingRouteMap />
     </section>
   );
 };

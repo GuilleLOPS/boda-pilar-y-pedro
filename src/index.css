@@ -16,7 +16,7 @@
     background-color: var(--paper-ivory);
     color: var(--ink-slate);
     font-family: 'Cormorant Infant', 'Cormorant Garamond', Georgia, serif;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
