@@ -11,9 +11,9 @@ export const ScheduleSection: React.FC = () => {
     <section
       id="itinerario"
       aria-labelledby="itinerario-title"
-      className="relative w-full overflow-x-clip bg-[#FAF4EC] px-4 py-24 sm:px-6 sm:py-28"
+      className="relative w-full bg-[#FAF4EC] px-4 py-24 sm:px-6 sm:py-28"
     >
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl overflow-x-hidden px-1">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

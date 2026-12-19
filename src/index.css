@@ -9,7 +9,14 @@
 }
 
 @layer base {
-  html,
+  html {
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper-ivory);
+    color: var(--ink-slate);
+    font-family: 'Cormorant Infant', 'Cormorant Garamond', Georgia, serif;
+  }
+
   body {
     margin: 0;
     padding: 0;

@@ -1,41 +1,43 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { useMotionValueEvent, useScroll } from 'framer-motion';
-import { Check, Footprints, MapPin } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Footprints, MapPin, Play, RotateCcw } from 'lucide-react';
+import {
+  ALT_ROUTE_POINTS,
+  BUILDINGS_PATH,
+  LANDMARK_COORDS,
+  LANDMARK_PATHS,
+  MAIN_ROUTE_POINTS,
+  MAP_VIEWBOX,
+  PARK_PATH,
+  PARK_WALKWAYS_PATH,
+  PEDESTRIAN_ZONES_PATH,
+  ROADS_MAJOR_PATH,
+  ROADS_MEDIUM_PATH,
+  ROADS_MINOR_PATH,
+  ROADS_PEDESTRIAN_PATH,
+  WATER_PATH,
+  type MapPoint,
+} from '../data/zaragozaMapData';
 
 const WALKING_DIRECTIONS_URL =
   'https://www.google.com/maps/dir/?api=1&origin=Catedral+del+Salvador+La+Seo+Zaragoza&destination=NH+Collection+Gran+Hotel+Calle+Joaquin+Costa+5+Zaragoza&travelmode=walking';
 
-interface Point {
-  x: number;
-  y: number;
+const TOTAL_METERS = 900;
+const TOTAL_MINUTES = 12;
+const STEP_DOT_COUNT = 26;
+
+interface PolylineMetrics {
+  segLengths: number[];
+  total: number;
 }
 
-/**
- * Trazado fiel a las capturas reales de Zaragoza:
- * La Seo -> giro NW rodeando Plaza de la Seo -> bajada recta SW por C/ Don Jaime I
- * (cruzando C/ Mayor y C/ San Jorge) -> pequeño quiebro en El Coso (Pza. España) ->
- * bajada por C/ Joaquín Costa (paralela a P.º Independencia) hasta NH Collection Gran Hotel.
- */
-const ROUTE_POINTS: Point[] = [
-  { x: 598, y: 112 }, // Salida junto a La Seo del Salvador
-  { x: 576, y: 88 },  // Esquina NW de Plaza de la Seo
-  { x: 548, y: 108 }, // Incorporación a C/ Don Jaime I
-  { x: 486, y: 168 }, // Cruce con C/ Mayor
-  { x: 422, y: 230 }, // Cruce con C/ de San Jorge
-  { x: 344, y: 306 }, // Llegada a El Coso (altura Hotel Silken)
-  { x: 326, y: 326 }, // Quiebro suave hacia Coso / Pza. España
-  { x: 338, y: 346 }, // Enlace hacia C/ de Joaquín Costa
-  { x: 274, y: 416 }, // Paseo por C/ Joaquín Costa
-  { x: 214, y: 482 }, // Llegada a NH Collection Gran Hotel
-];
-
-function buildPolylineMetrics(points: Point[]) {
+function buildPolylineMetrics(points: MapPoint[]): PolylineMetrics {
   const segLengths: number[] = [];
   let total = 0;
   for (let i = 0; i < points.length - 1; i++) {
-    const dx = points[i + 1].x - points[i].x;
-    const dy = points[i + 1].y - points[i].y;
-    const len = Math.hypot(dx, dy);
+    const len = Math.hypot(
+      points[i + 1].x - points[i].x,
+      points[i + 1].y - points[i].y
+    );
     segLengths.push(len);
     total += len;
   }
@@ -43,20 +45,20 @@ function buildPolylineMetrics(points: Point[]) {
 }
 
 function getPointAtProgress(
-  points: Point[],
-  segLengths: number[],
-  total: number,
+  points: MapPoint[],
+  metrics: PolylineMetrics,
   progress: number
-): Point {
-  const target = Math.max(0, Math.min(1, progress)) * total;
+): MapPoint {
+  if (points.length === 0) return { x: 0, y: 0 };
+  const target = Math.max(0, Math.min(1, progress)) * metrics.total;
   let acc = 0;
-  for (let i = 0; i < segLengths.length; i++) {
-    const segLen = segLengths[i];
-    if (acc + segLen >= target || i === segLengths.length - 1) {
-      const localT = segLen > 0 ? Math.min(1, (target - acc) / segLen) : 0;
+  for (let i = 0; i < metrics.segLengths.length; i++) {
+    const segLen = metrics.segLengths[i];
+    if (acc + segLen >= target || i === metrics.segLengths.length - 1) {
+      const t = segLen > 0 ? Math.min(1, (target - acc) / segLen) : 0;
       return {
-        x: points[i].x + (points[i + 1].x - points[i].x) * localT,
-        y: points[i].y + (points[i + 1].y - points[i].y) * localT,
+        x: points[i].x + (points[i + 1].x - points[i].x) * t,
+        y: points[i].y + (points[i + 1].y - points[i].y) * t,
       };
     }
     acc += segLen;
@@ -64,111 +66,154 @@ function getPointAtProgress(
   return points[points.length - 1];
 }
 
-function getStageLabel(progress: number): string {
-  if (progress < 0.08) return 'Salida en Plaza de la Seo · Haz scroll para recorrer el paseo';
-  if (progress < 0.42) return 'Bajando por C/ Don Jaime I (cruzando C/ Mayor)';
-  if (progress < 0.68) return 'Cruzando C/ de San Jorge hacia El Coso';
-  if (progress < 0.96) return 'Por C/ de Joaquín Costa junto a Plaza de los Sitios';
-  return '¡Llegada al cóctel en NH Collection Gran Hotel! · 900 m';
+function toPathD(points: MapPoint[]): string {
+  return points
+    .map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(' ');
 }
 
-// Manzanas reales del Casco Antiguo trazadas alrededor de las calles (sin solapar el camino)
-const URBAN_BLOCKS: string[] = [
-  // Zona norte junto al Pilar / La Lonja
-  'M 120 18 L 280 18 L 245 78 L 88 78 Z',
-  'M 304 18 L 468 18 L 434 80 L 270 80 Z',
-  'M 494 18 L 560 18 L 534 74 L 462 76 Z',
-  // Bloque de La Lonja
-  'M 578 24 L 656 58 L 626 86 L 566 64 Z',
-  // Bloque de La Seo del Salvador (destacado en crema cálida)
-  // Se dibuja aparte para darle acento especial
-  // Entre Plaza del Pilar / C/ Don Jaime I y C/ Mayor (Oeste)
-  'M 46 98 L 228 98 L 194 152 L 24 140 Z',
-  'M 252 98 L 418 98 L 382 152 L 220 152 Z',
-  'M 444 98 L 526 98 L 472 152 L 408 152 Z',
-  // Entre C/ Mayor y C/ de San Jorge (Oeste de Don Jaime I)
-  'M 20 166 L 178 168 L 146 226 L 14 214 Z',
-  'M 202 168 L 368 168 L 332 226 L 172 226 Z',
-  'M 392 168 L 458 168 L 406 220 L 358 222 Z',
-  // Entre C/ Mayor y C/ de San Jorge (Este de Don Jaime I)
-  'M 504 176 L 598 232 L 552 284 L 452 226 Z',
-  'M 618 244 L 748 318 L 708 358 L 574 294 Z',
-  // Entre C/ de San Jorge y El Coso (Oeste de Don Jaime I)
-  'M 18 240 L 148 246 L 116 306 L 12 292 Z',
-  'M 172 246 L 318 246 L 284 306 L 142 306 Z',
-  'M 342 246 L 392 246 L 342 294 L 306 296 Z',
-  // Entre C/ de San Jorge y El Coso (Este de Don Jaime I)
-  'M 436 244 L 538 302 L 486 364 L 366 306 Z',
-  'M 556 314 L 686 378 L 648 416 L 508 372 Z',
-  // Sur de El Coso / Oeste de Joaquín Costa (Paseo de la Independencia)
-  'M 18 328 L 166 346 L 128 408 L 14 392 Z',
-  'M 188 348 L 306 348 L 254 408 L 154 408 Z',
-  'M 18 416 L 114 426 L 82 498 L 12 486 Z',
-  'M 136 426 L 238 426 L 188 492 L 106 496 Z',
-  // Sur de El Coso / Este de Joaquín Costa (zona centro / C. Asalto)
-  'M 366 360 L 494 402 L 454 468 L 318 414 Z',
-  'M 516 408 L 694 452 L 664 504 L 478 474 Z',
-  'M 382 464 L 542 504 L 520 516 L 364 516 Z',
-];
+function getStageLabel(progress: number): string {
+  if (progress < 0.06) return 'Salida en Plaza de la Seo · Haz scroll para recorrer el paseo';
+  if (progress < 0.24) return 'Dejando atrás La Seo hacia C/ de Don Jaime I';
+  if (progress < 0.48) return 'Bajando por C/ de Don Jaime I junto a Cl. Mayor';
+  if (progress < 0.66) return 'Cruzando C/ de San Jorge hacia El Coso';
+  if (progress < 0.96) return 'Por C/ Isaac Peral y C/ Joaquín Costa junto a Plaza de los Sitios';
+  return '¡Llegada al cóctel en NH Collection Gran Hotel! · 900 m';
+}
 
 export const WalkingRouteMap: React.FC = () => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const maxProgressRef = useRef(0);
+  const isReplayingRef = useRef(false);
+  const replayRafRef = useRef<number | null>(null);
   const [progress, setProgress] = useState(0);
+  const [isReplaying, setIsReplaying] = useState(false);
 
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start 0.18', 'end 0.86'],
-  });
+  // Native getBoundingClientRect() scroll tracking — immune to lazy images,
+  // dynamic mobile viewports, and cached Framer Motion offsets.
+  useEffect(() => {
+    let rafId: number | null = null;
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const clamped = Math.max(0, Math.min(1, latest));
-    if (clamped > maxProgressRef.current) {
-      maxProgressRef.current = clamped;
-      setProgress(clamped);
+    const measure = () => {
+      rafId = null;
+      const track = trackRef.current;
+      if (!track || isReplayingRef.current) return;
+
+      const rect = track.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const stickyTravel = Math.max(1, rect.height - vh);
+      const leadIn = vh * 0.08;
+      const finishDistance = stickyTravel * 0.86 + leadIn;
+      const raw = Math.max(0, Math.min(1, (leadIn - rect.top) / finishDistance));
+
+      if (raw > maxProgressRef.current) {
+        maxProgressRef.current = raw;
+        setProgress(raw);
+      }
+    };
+
+    const scheduleMeasure = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(measure);
+    };
+
+    window.addEventListener('scroll', scheduleMeasure, { passive: true });
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    scheduleMeasure();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleMeasure);
+      window.removeEventListener('resize', scheduleMeasure);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (replayRafRef.current !== null) window.cancelAnimationFrame(replayRafRef.current);
+    };
+  }, []);
+
+  const handleReplay = useCallback(() => {
+    if (replayRafRef.current !== null) {
+      window.cancelAnimationFrame(replayRafRef.current);
+      replayRafRef.current = null;
     }
-  });
 
-  const { segLengths, total } = useMemo(
-    () => buildPolylineMetrics(ROUTE_POINTS),
-    []
-  );
+    isReplayingRef.current = true;
+    setIsReplaying(true);
+    setProgress(0);
+    const startTime = performance.now();
+    const durationMs = 3200;
 
-  const pathD = useMemo(
-    () =>
-      ROUTE_POINTS.map(
-        (pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`
-      ).join(' '),
-    []
-  );
+    const tick = (now: number) => {
+      const linearT = Math.min(1, (now - startTime) / durationMs);
+      // Smooth ease-in-out cubic
+      const eased =
+        linearT < 0.5
+          ? 4 * linearT * linearT * linearT
+          : 1 - Math.pow(-2 * linearT + 2, 3) / 2;
+
+      setProgress(eased);
+      if (linearT < 1) {
+        replayRafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        replayRafRef.current = null;
+        isReplayingRef.current = false;
+        maxProgressRef.current = 1;
+        setIsReplaying(false);
+        setProgress(1);
+      }
+    };
+
+    replayRafRef.current = window.requestAnimationFrame(tick);
+  }, []);
+
+  const mainMetrics = useMemo(() => buildPolylineMetrics(MAIN_ROUTE_POINTS), []);
+  const mainPathD = useMemo(() => toPathD(MAIN_ROUTE_POINTS), []);
+  const altPathD = useMemo(() => toPathD(ALT_ROUTE_POINTS), []);
+
+  // Google-Maps-style stepping dots evenly spaced along the real walking polyline
+  const stepDots = useMemo(() => {
+    const dots: Array<{ x: number; y: number; threshold: number }> = [];
+    for (let i = 1; i <= STEP_DOT_COUNT; i++) {
+      const threshold = i / (STEP_DOT_COUNT + 1);
+      const pt = getPointAtProgress(MAIN_ROUTE_POINTS, mainMetrics, threshold);
+      dots.push({ x: pt.x, y: pt.y, threshold });
+    }
+    return dots;
+  }, [mainMetrics]);
 
   const walkerPos = useMemo(
-    () => getPointAtProgress(ROUTE_POINTS, segLengths, total, progress),
-    [progress, segLengths, total]
+    () => getPointAtProgress(MAIN_ROUTE_POINTS, mainMetrics, progress),
+    [mainMetrics, progress]
   );
 
-  const metersWalked = Math.round(progress * 900);
-  const minsWalked = Math.round(progress * 12);
+  const metersWalked = Math.round(progress * TOTAL_METERS);
+  const minsWalked = Math.round(progress * TOTAL_MINUTES);
   const isCompleted = progress >= 0.97;
+  const pct = Math.round(progress * 100);
 
   return (
-    <div ref={trackRef} className="relative mx-auto mt-16 h-[205vh] w-full max-w-5xl sm:h-[215vh]">
-      <div className="sticky top-4 flex min-h-[calc(100dvh-2rem)] items-center justify-center sm:top-6">
-        <div className="w-full border border-[#8CA5B8]/40 bg-[#F5EDE2]/85 p-4 shadow-[0_20px_55px_rgba(36,49,62,0.09)] backdrop-blur-sm sm:p-7">
-          {/* Cabecera */}
-          <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-            <div>
-              <p className="font-body-editorial text-[10px] uppercase tracking-[0.36em] text-[#526A7D] sm:text-[11px]">
-                Del altar al cóctel · Zaragoza
-              </p>
-              <h3 className="font-script mt-0.5 text-3xl font-light text-[#24313E] sm:text-4xl lg:text-[2.45rem]">
-                El paseo desde La Seo al Gran Hotel
-              </h3>
-            </div>
+    <div
+      ref={trackRef}
+      className="relative mx-auto mt-16 h-[250vh] w-full max-w-6xl sm:h-[265vh]"
+    >
+      <div className="sticky top-0 flex h-screen w-full items-center justify-center py-2.5 supports-[height:100svh]:h-[100svh] sm:py-5">
+        <div className="mx-auto w-full border border-[#8CA5B8]/40 bg-[#F5EDE2]/95 p-3 shadow-[0_22px_58px_rgba(36,49,62,0.11)] sm:p-5 lg:grid lg:w-fit lg:max-w-full lg:grid-cols-[300px_auto] lg:items-center lg:gap-8 lg:p-6">
+          {/* Columna izquierda en escritorio / cabecera compacta en móvil */}
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <p className="font-body-editorial text-[10px] uppercase tracking-[0.34em] text-[#526A7D] sm:text-[11px]">
+              Del altar al cóctel · Zaragoza
+            </p>
+            <h3 className="font-script mt-0.5 text-[1.95rem] leading-tight font-light text-[#24313E] sm:text-4xl lg:text-[2.65rem]">
+              El paseo desde La Seo al Gran Hotel
+            </h3>
+            <p className="font-body-editorial mt-2 hidden text-base leading-relaxed text-[#384959] lg:block">
+              Un paseo llano de 12 minutos por el corazón del Casco Antiguo:
+              salimos de la Plaza de la Seo, bajamos por la calle de Don Jaime I
+              y llegamos directos al cóctel en el Gran Hotel.
+            </p>
 
-            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#9D7B56]/45 bg-[#FAF4EC] px-4 py-1.5 font-body-editorial text-xs uppercase tracking-[0.2em] text-[#24313E]">
+            {/* Indicador de distancia y tiempo en vivo */}
+            <div className="mt-2 inline-flex shrink-0 items-center gap-2 rounded-full border border-[#9D7B56]/45 bg-[#FAF4EC] px-3.5 py-1 font-body-editorial text-[11px] uppercase tracking-[0.18em] text-[#24313E] sm:text-xs lg:mt-5 lg:px-4 lg:py-1.5">
               {isCompleted ? (
-                <Check className="h-3.5 w-3.5 text-[#526A7D]" strokeWidth={2} />
+                <Check className="h-3.5 w-3.5 text-[#35598F]" strokeWidth={2.2} />
               ) : (
                 <Footprints className="h-3.5 w-3.5 text-[#9D7B56]" strokeWidth={1.75} />
               )}
@@ -176,170 +221,392 @@ export const WalkingRouteMap: React.FC = () => {
                 {metersWalked} / 900 m · {minsWalked} / 12 min
               </span>
             </div>
+
+            {/* Barra de progreso y etapa (solo escritorio aquí; en móvil va abajo) */}
+            <div className="mt-5 hidden w-full lg:block">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#8CA5B8]/25">
+                <div
+                  className="h-full rounded-full bg-[#35598F]"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <p className="mt-2 min-h-[2.6rem] font-body-editorial text-sm italic text-[#526A7D]">
+                {getStageLabel(progress)}
+              </p>
+
+              <div className="mt-4 flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleReplay}
+                  disabled={isReplaying}
+                  className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-[#9D7B56]/50 bg-[#FAF4EC] px-4 py-2 font-body-editorial text-[11px] uppercase tracking-[0.22em] text-[#24313E] transition hover:border-[#9D7B56] hover:bg-[#EFE4D5] disabled:cursor-default disabled:opacity-65"
+                >
+                  {isCompleted ? (
+                    <RotateCcw className="h-3.5 w-3.5 text-[#9D7B56]" strokeWidth={1.8} />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 text-[#9D7B56]" strokeWidth={1.8} />
+                  )}
+                  <span>{isCompleted ? 'Repetir paseo' : 'Ver animación'}</span>
+                </button>
+
+                <a
+                  href={WALKING_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center gap-2 rounded-full border border-[#526A7D]/45 bg-[#FAF4EC] px-4 py-2 font-body-editorial text-[11px] uppercase tracking-[0.22em] text-[#24313E] transition hover:border-[#526A7D] hover:bg-[#EBF0F4]"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#35598F]" strokeWidth={1.8} />
+                  <span>Abrir en Google Maps</span>
+                </a>
+              </div>
+            </div>
           </div>
 
-          {/* Plano editorial SVG calcado del centro real de Zaragoza */}
-          <div className="relative mt-4 overflow-hidden border border-[#8CA5B8]/35 bg-[#FAF4EC]">
+          {/* Plano cartográfico REAL de Zaragoza (OpenStreetMap) */}
+          <div className="relative mx-auto mt-2.5 flex w-full max-w-[calc((100svh-195px)*760/820)] items-center justify-center overflow-hidden border border-[#8CA5B8]/40 bg-[#F7F3EC] shadow-inner lg:mx-0 lg:mt-0 lg:w-[min(calc(100vw-410px),calc((100svh-86px)*760/820))] lg:max-w-none lg:justify-self-center">
             <svg
-              viewBox="0 0 800 520"
+              viewBox={`0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}`}
               role="img"
               aria-label="Mapa real de Zaragoza mostrando el recorrido a pie desde La Seo hasta el NH Collection Gran Hotel"
-              className="block max-h-[54dvh] w-full select-none object-contain sm:max-h-[58dvh]"
+              className="block aspect-[760/820] w-full select-none"
+              preserveAspectRatio="xMidYMid meet"
             >
               <defs>
-                <radialGradient id="walkerGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#9D7B56" stopOpacity="0.48" />
-                  <stop offset="100%" stopColor="#9D7B56" stopOpacity="0" />
+                <radialGradient id="walkerGlowReal" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#35598F" stopOpacity="0.46" />
+                  <stop offset="100%" stopColor="#35598F" stopOpacity="0" />
                 </radialGradient>
-                <filter id="mapPillShadow" x="-15%" y="-15%" width="130%" height="145%">
+                <filter id="calloutShadow" x="-15%" y="-15%" width="130%" height="145%">
                   <feDropShadow
                     dx="0"
                     dy="2"
-                    stdDeviation="3"
+                    stdDeviation="3.5"
                     floodColor="#24313E"
-                    floodOpacity="0.14"
+                    floodOpacity="0.18"
                   />
+                </filter>
+                <filter id="textHalo" x="-10%" y="-10%" width="120%" height="120%">
+                  <feMorphology operator="dilate" radius="1.6" in="SourceAlpha" result="dilated" />
+                  <feFlood floodColor="#FAF4EC" floodOpacity="0.92" result="bg" />
+                  <feComposite in="bg" in2="dilated" operator="in" result="halo" />
+                  <feMerge>
+                    <feMergeNode in="halo" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
                 </filter>
               </defs>
 
-              {/* Fondo calles */}
-              <rect width="800" height="520" fill="#FAF4EC" />
-
-              {/* Río Ebro arriba a la derecha */}
-              <path
-                d="M 555 -10 Q 675 45 815 112 L 815 -10 Z"
-                fill="#8CA5B8"
-                fillOpacity="0.28"
+              {/* Fondo mapa base */}
+              <rect
+                width={MAP_VIEWBOX.width}
+                height={MAP_VIEWBOX.height}
+                fill="#F7F3EC"
               />
+
+              {/* Zonas peatonales y plazas históricas (crema suave como Google Maps) */}
+              <path d={PEDESTRIAN_ZONES_PATH} fill="#F2E6CB" fillOpacity="0.88" />
+
+              {/* Parques verdes (Plaza de los Sitios, ribera del Ebro, Parque Bruil) */}
+              <path d={PARK_PATH} fill="#CFE2CE" stroke="#B7CEB6" strokeWidth="0.6" />
               <path
-                d="M 555 -10 Q 675 45 815 112"
+                d={PARK_WALKWAYS_PATH}
                 fill="none"
-                stroke="#8CA5B8"
-                strokeOpacity="0.55"
-                strokeWidth="2"
+                stroke="#EDF3EC"
+                strokeWidth="2.2"
+                strokeLinecap="round"
               />
 
-              {/* Manzanas del Casco Antiguo */}
-              <g fill="#EFE6D8" stroke="#E2D6C3" strokeWidth="1" strokeLinejoin="round">
-                {URBAN_BLOCKS.map((d, i) => (
-                  <path key={i} d={d} />
-                ))}
-              </g>
+              {/* Río Ebro y fuentes/estanques */}
+              <path d={WATER_PATH} fill="#9BC0D6" stroke="#85AEC7" strokeWidth="0.8" />
 
-              {/* Silueta destacada de La Seo del Salvador */}
+              {/* 1.543 edificios reales del centro de Zaragoza (incl. multipolígonos OSM) */}
               <path
-                d="M 594 84 L 664 108 L 642 160 L 570 132 Z"
-                fill="#E8DAC3"
-                stroke="#C5AE8A"
-                strokeWidth="1.5"
+                d={BUILDINGS_PATH}
+                fill="#E8E1D4"
+                stroke="#D6CCB9"
+                strokeWidth="0.55"
                 strokeLinejoin="round"
               />
 
-              {/* Parque verde suave de Plaza de los Sitios (junto al Gran Hotel) */}
+              {/* Edificios emblemáticos resaltados */}
+              {LANDMARK_PATHS.laLonja && (
+                <path
+                  d={LANDMARK_PATHS.laLonja}
+                  fill="#DFCFAF"
+                  stroke="#AE9268"
+                  strokeWidth="1.2"
+                />
+              )}
+              {LANDMARK_PATHS.laSeo && (
+                <path
+                  d={LANDMARK_PATHS.laSeo}
+                  fill="#E0CBA8"
+                  stroke="#9D7B56"
+                  strokeWidth="1.5"
+                />
+              )}
+              {LANDMARK_PATHS.granHotel && (
+                <path
+                  d={LANDMARK_PATHS.granHotel}
+                  fill="#E4CEC4"
+                  stroke="#A87260"
+                  strokeWidth="1.4"
+                />
+              )}
+
+              {/* Red viaria real con doble pasada (borde gris suave + relleno marfil blanco) */}
+              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d={ROADS_PEDESTRIAN_PATH} stroke="#FAF7F1" strokeWidth="2.6" />
+                <path d={ROADS_MINOR_PATH} stroke="#DED7CB" strokeWidth="4.6" />
+                <path d={ROADS_MINOR_PATH} stroke="#FFFFFF" strokeWidth="3.2" />
+                <path d={ROADS_MEDIUM_PATH} stroke="#D4CCC0" strokeWidth="7.4" />
+                <path d={ROADS_MEDIUM_PATH} stroke="#FFFFFF" strokeWidth="5.4" />
+                <path d={ROADS_MAJOR_PATH} stroke="#C7BEB1" strokeWidth="10.8" />
+                <path d={ROADS_MAJOR_PATH} stroke="#FFFFFF" strokeWidth="8.2" />
+              </g>
+
+              {/* Ruta alternativa real (15 min · 1,1 km) muy sutil */}
               <path
-                d="M 278 440 L 348 472 L 324 516 L 236 516 Z"
-                fill="#D7E3D7"
-                stroke="#B9CCB9"
-                strokeWidth="1.2"
+                d={altPathD}
+                fill="none"
+                stroke="#7B9EC4"
+                strokeOpacity="0.34"
+                strokeWidth="4.5"
+                strokeLinecap="round"
                 strokeLinejoin="round"
               />
 
-              {/* Trazado suave de calles clave */}
-              <g fill="none" stroke="#D7CBB8" strokeWidth="1.6" strokeOpacity="0.85">
-                {/* Cl. Mayor */}
-                <line x1="224" y1="62" x2="686" y2="278" />
-                {/* C. de San Jorge */}
-                <line x1="164" y1="138" x2="636" y2="366" />
-                {/* C. del Coso */}
-                <path d="M 12 222 Q 250 288 338 332 Q 490 388 784 328" strokeWidth="2.4" />
-                {/* P.º de la Independencia */}
-                <line x1="126" y1="516" x2="316" y2="334" strokeWidth="2.6" />
-                {/* C. Asalto */}
-                <line x1="538" y1="472" x2="774" y2="496" />
-              </g>
-
-              {/* Etiquetas reales del callejero (de tus capturas) */}
-              <g
-                fill="#61788B"
-                fontFamily="'Cormorant Infant', Georgia, serif"
-                fontSize="11"
-                letterSpacing="1.8"
-              >
-                <text x="694" y="34" fill="#526A7D" fontWeight="600">
-                  RÍO EBRO
-                </text>
-                <text x="582" y="42" fontSize="10">
-                  La Lonja
-                </text>
-                <text x="165" y="128" fontSize="12" letterSpacing="3">
-                  CASCO ANTIGUO
-                </text>
-                <text x="562" y="198" transform="rotate(24 562 198)" fontSize="10.5">
-                  Cl. Mayor
-                </text>
-                <text x="488" y="280" transform="rotate(25 488 280)" fontSize="10.5">
-                  C. de San Jorge
-                </text>
-                <text x="556" y="352" transform="rotate(-10 556 352)" fontSize="11">
-                  C. del Coso
-                </text>
-                <text x="415" y="218" transform="rotate(-44 415 218)" fontSize="10.5" fill="#7D6243">
-                  C. Don Jaime I
-                </text>
-                <text x="108" y="424" transform="rotate(-45 108 424)" fontSize="10.5">
-                  P.º Independencia
-                </text>
-                <text x="292" y="492" fontSize="9.5" fill="#5C755E">
-                  Pza. Sitios
-                </text>
-              </g>
-
-              {/* Guía base sutil del recorrido real */}
+              {/* Guía base de la ruta principal (12 min · 900 m) */}
               <path
-                d={pathD}
+                d={mainPathD}
                 fill="none"
-                stroke="#8CA5B8"
-                strokeOpacity="0.38"
-                strokeWidth="4"
+                stroke="#35598F"
+                strokeOpacity="0.18"
+                strokeWidth="9.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={mainPathD}
+                fill="none"
+                stroke="#35598F"
+                strokeOpacity="0.28"
+                strokeWidth="3.2"
                 strokeDasharray="6 7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
 
-              {/* Camino que se va dibujando al hacer scroll y se queda guardado */}
+              {/* Trazo continuo que avanza con el scroll y permanece guardado */}
               <path
-                d={pathD}
+                d={mainPathD}
                 fill="none"
-                stroke="#9D7B56"
-                strokeWidth="4.5"
+                stroke="#21447A"
+                strokeWidth="5.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeDasharray={total}
-                strokeDashoffset={total * (1 - progress)}
+                strokeDasharray={mainMetrics.total}
+                strokeDashoffset={mainMetrics.total * (1 - progress)}
+                strokeOpacity="0.35"
               />
 
-              {/* Hito de origen: La Seo */}
-              <g transform="translate(598, 112)">
-                <circle r="13" fill="#526A7D" fillOpacity="0.18" />
-                <circle r="7" fill="#526A7D" stroke="#FAF4EC" strokeWidth="2.5" />
-                <g transform="translate(14, -14)" filter="url(#mapPillShadow)">
+              {/* Puntos paso a paso estilo Google Maps que se encienden progresivamente */}
+              <g>
+                {stepDots.map((dot, idx) => {
+                  const isActive = progress >= dot.threshold - 0.012;
+                  return (
+                    <circle
+                      key={idx}
+                      cx={dot.x}
+                      cy={dot.y}
+                      r={isActive ? 5.6 : 4.2}
+                      fill={isActive ? '#35598F' : '#FAF4EC'}
+                      stroke={isActive ? '#172E52' : '#8CA5B8'}
+                      strokeWidth={isActive ? 2 : 1.3}
+                      fillOpacity={isActive ? 1 : 0.72}
+                    />
+                  );
+                })}
+              </g>
+
+              {/* Etiquetas reales del callejero alineadas con el ángulo de cada calle */}
+              <g
+                fontFamily="'Cormorant Infant', Georgia, serif"
+                fill="#4C5D6C"
+                filter="url(#textHalo)"
+                style={{ pointerEvents: 'none' }}
+              >
+                <text
+                  x={LANDMARK_COORDS.cascoAntiguo.x}
+                  y={LANDMARK_COORDS.cascoAntiguo.y}
+                  textAnchor="middle"
+                  fontSize="16"
+                  fontWeight="600"
+                  letterSpacing="3.2"
+                  fill="#2C3D4D"
+                >
+                  CASCO ANTIGUO
+                </text>
+
+                <text
+                  x="706"
+                  y="14"
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontWeight="600"
+                  letterSpacing="1.6"
+                  fill="#406E8B"
+                >
+                  RÍO EBRO
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.laLonja.x - 10}
+                  y={LANDMARK_COORDS.laLonja.y - 16}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="600"
+                  fill="#6E583D"
+                >
+                  La Lonja
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.donJaime.x - 24}
+                  y={LANDMARK_COORDS.donJaime.y}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="600"
+                  fill="#21447A"
+                  transform={`rotate(-59 ${LANDMARK_COORDS.donJaime.x - 24} ${LANDMARK_COORDS.donJaime.y})`}
+                >
+                  C. Don Jaime I
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.mayor.x}
+                  y={LANDMARK_COORDS.mayor.y}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="600"
+                  transform={`rotate(35 ${LANDMARK_COORDS.mayor.x} ${LANDMARK_COORDS.mayor.y})`}
+                >
+                  Cl. Mayor
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.sanJorge.x + 14}
+                  y={LANDMARK_COORDS.sanJorge.y + 4}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="600"
+                  transform={`rotate(34 ${LANDMARK_COORDS.sanJorge.x + 14} ${LANDMARK_COORDS.sanJorge.y + 4})`}
+                >
+                  C. de San Jorge
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.coso.x + 18}
+                  y={LANDMARK_COORDS.coso.y + 4}
+                  textAnchor="middle"
+                  fontSize="12.5"
+                  fontWeight="600"
+                  transform={`rotate(-55 ${LANDMARK_COORDS.coso.x + 18} ${LANDMARK_COORDS.coso.y + 4})`}
+                >
+                  C. del Coso
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.independencia.x - 42}
+                  y={LANDMARK_COORDS.independencia.y + 20}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="600"
+                  transform={`rotate(-51 ${LANDMARK_COORDS.independencia.x - 42} ${LANDMARK_COORDS.independencia.y + 20})`}
+                >
+                  P.º Independencia
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.asalto.x}
+                  y={LANDMARK_COORDS.asalto.y + 8}
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontWeight="600"
+                  transform={`rotate(8 ${LANDMARK_COORDS.asalto.x} ${LANDMARK_COORDS.asalto.y + 8})`}
+                >
+                  C. Asalto
+                </text>
+
+                <text
+                  x={LANDMARK_COORDS.plazaSitios.x}
+                  y={LANDMARK_COORDS.plazaSitios.y + 46}
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontWeight="600"
+                  fill="#4B6E4E"
+                >
+                  Plaza de los Sitios
+                </text>
+              </g>
+
+              {/* Bocadillo flotante "12 min · 900 m" como en la captura de Google Maps */}
+              <g
+                transform="translate(465, 345)"
+                filter="url(#calloutShadow)"
+                style={{ opacity: progress > 0.08 ? 1 : 0.78 }}
+              >
+                <path
+                  d="M 10 0 H 116 Q 124 0 124 8 V 44 Q 124 52 116 52 H 10 Q 2 52 2 44 V 20 L -9 10 L 2 8 Q 2 0 10 0 Z"
+                  fill="#FAF4EC"
+                  stroke="#8CA5B8"
+                  strokeWidth="1.2"
+                />
+                <text
+                  x="63"
+                  y="22"
+                  textAnchor="middle"
+                  fontFamily="'Cormorant Infant', Georgia, serif"
+                  fontSize="15"
+                  fontWeight="700"
+                  fill="#24313E"
+                >
+                  12 min
+                </text>
+                <text
+                  x="63"
+                  y="40"
+                  textAnchor="middle"
+                  fontFamily="'Cormorant Infant', Georgia, serif"
+                  fontSize="13.5"
+                  fill="#526A7D"
+                >
+                  900 m a pie
+                </text>
+              </g>
+
+              {/* Marcador origen: La Seo del Salvador */}
+              <g transform={`translate(${LANDMARK_COORDS.laSeo.x}, ${LANDMARK_COORDS.laSeo.y})`}>
+                <circle r="13" fill="#21447A" fillOpacity="0.16" />
+                <circle r="7.5" fill="#FFFFFF" stroke="#24313E" strokeWidth="2.6" />
+                <g transform="translate(-8, 18)" filter="url(#calloutShadow)">
                   <rect
-                    x="0"
+                    x="-62"
                     y="0"
-                    width="148"
+                    width="174"
                     height="30"
                     rx="15"
                     fill="#FAF4EC"
-                    stroke="#8CA5B8"
-                    strokeOpacity="0.7"
+                    stroke="#526A7D"
+                    strokeWidth="1.2"
                   />
                   <text
-                    x="74"
-                    y="19"
+                    x="25"
+                    y="19.5"
                     textAnchor="middle"
                     fill="#24313E"
                     fontFamily="'Cormorant Infant', Georgia, serif"
-                    fontSize="12.5"
+                    fontSize="13.5"
                     fontWeight="600"
                   >
                     La Seo · 13:00 h
@@ -347,32 +614,35 @@ export const WalkingRouteMap: React.FC = () => {
                 </g>
               </g>
 
-              {/* Hito de destino: NH Collection Gran Hotel */}
-              <g transform="translate(214, 482)">
+              {/* Marcador destino: NH Collection Gran Hotel */}
+              <g
+                transform={`translate(${LANDMARK_COORDS.granHotel.x}, ${LANDMARK_COORDS.granHotel.y})`}
+              >
                 <circle
-                  r={isCompleted ? 17 : 13}
+                  r={isCompleted ? 21 : 13}
                   fill="#9D7B56"
-                  fillOpacity={isCompleted ? 0.3 : 0.18}
+                  fillOpacity={isCompleted ? 0.3 : 0.16}
                 />
-                <circle r="7.5" fill="#9D7B56" stroke="#FAF4EC" strokeWidth="2.5" />
-                <g transform="translate(-168, -15)" filter="url(#mapPillShadow)">
+                <circle r="9" fill="#B65341" stroke="#FFFFFF" strokeWidth="2.6" />
+                <circle r="3" fill="#FFFFFF" />
+                <g transform="translate(18, -28)" filter="url(#calloutShadow)">
                   <rect
                     x="0"
                     y="0"
-                    width="154"
-                    height="30"
-                    rx="15"
+                    width="184"
+                    height="32"
+                    rx="16"
                     fill="#FAF4EC"
                     stroke="#9D7B56"
-                    strokeOpacity="0.75"
+                    strokeWidth="1.3"
                   />
                   <text
-                    x="77"
-                    y="19"
+                    x="92"
+                    y="20.5"
                     textAnchor="middle"
                     fill="#24313E"
                     fontFamily="'Cormorant Infant', Georgia, serif"
-                    fontSize="12.5"
+                    fontSize="13.5"
                     fontWeight="600"
                   >
                     Gran Hotel · 14:30 h
@@ -380,42 +650,54 @@ export const WalkingRouteMap: React.FC = () => {
                 </g>
               </g>
 
-              {/* Marcador vivo sincronizado con el scroll */}
+              {/* Pin animado sincronizado con el scroll */}
               <g transform={`translate(${walkerPos.x}, ${walkerPos.y})`}>
-                <circle r="16" fill="url(#walkerGlow)" />
+                <circle r="19" fill="url(#walkerGlowReal)" />
                 <circle
-                  r="6"
+                  r="7.5"
                   fill="#FAF4EC"
-                  stroke="#526A7D"
-                  strokeWidth="2.8"
+                  stroke="#21447A"
+                  strokeWidth="3.2"
                 />
               </g>
             </svg>
           </div>
 
-          {/* Barra de progreso del tramo + botón Google Maps */}
-          <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <div className="w-full sm:w-auto sm:flex-1">
-              <div className="h-1 w-full overflow-hidden rounded-full bg-[#8CA5B8]/25">
-                <div
-                  className="h-full rounded-full bg-[#9D7B56] transition-[width] duration-75"
-                  style={{ width: `${Math.round(progress * 100)}%` }}
-                />
-              </div>
-              <p className="mt-1.5 font-body-editorial text-sm italic text-[#526A7D]">
-                {getStageLabel(progress)}
-              </p>
+          {/* Barra inferior compacta en móvil / tablet */}
+          <div className="mt-2.5 flex flex-col gap-2 lg:hidden">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#8CA5B8]/25">
+              <div
+                className="h-full rounded-full bg-[#35598F]"
+                style={{ width: `${pct}%` }}
+              />
             </div>
-
-            <a
-              href={WALKING_DIRECTIONS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#526A7D]/45 bg-[#FAF4EC] px-5 py-2 font-body-editorial text-xs uppercase tracking-[0.22em] text-[#24313E] transition hover:border-[#526A7D] hover:bg-[#EBF0F4]"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[#9D7B56]" strokeWidth={1.75} />
-              <span>Abrir ruta en Google Maps</span>
-            </a>
+            <p className="text-center font-body-editorial text-xs italic text-[#526A7D] sm:text-sm">
+              {getStageLabel(progress)}
+            </p>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={handleReplay}
+                disabled={isReplaying}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#9D7B56]/50 bg-[#FAF4EC] px-3.5 py-1.5 font-body-editorial text-[10px] uppercase tracking-[0.2em] text-[#24313E] transition hover:bg-[#EFE4D5] disabled:opacity-65 sm:text-[11px]"
+              >
+                {isCompleted ? (
+                  <RotateCcw className="h-3 w-3 text-[#9D7B56]" strokeWidth={1.8} />
+                ) : (
+                  <Play className="h-3 w-3 text-[#9D7B56]" strokeWidth={1.8} />
+                )}
+                <span>{isCompleted ? 'Repetir' : 'Animar'}</span>
+              </button>
+              <a
+                href={WALKING_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#526A7D]/45 bg-[#FAF4EC] px-3.5 py-1.5 font-body-editorial text-[10px] uppercase tracking-[0.2em] text-[#24313E] transition hover:bg-[#EBF0F4] sm:text-[11px]"
+              >
+                <MapPin className="h-3 w-3 text-[#35598F]" strokeWidth={1.8} />
+                <span>Google Maps</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
