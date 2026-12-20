@@ -95,12 +95,12 @@ export const AddToCalendarButton: React.FC<AddToCalendarButtonProps> = ({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-6 py-2.5 font-body-editorial text-xs uppercase tracking-[0.26em] transition ${buttonClasses}`}
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-body-editorial text-[10px] uppercase tracking-[0.22em] transition sm:text-[11px] ${buttonClasses}`}
       >
-        <CalendarPlus className="h-3.5 w-3.5" strokeWidth={1.6} />
+        <CalendarPlus className="h-3 w-3" strokeWidth={1.6} />
         <span>Añadir al calendario</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+          className={`h-3 w-3 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />

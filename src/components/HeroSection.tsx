@@ -27,21 +27,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
       aria-label="Portada de la boda de Pilar y Pedro"
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#FAF4EC]"
     >
-      {/* Acuarela exterior de La Seo integrada sobre el papel marfil */}
+      {/* Acuarela exterior de La Seo alineada con el forro del sobre */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
         <motion.div
-          initial={{ scale: 1.03, opacity: 0.94 }}
+          initial={{ scale: 1, opacity: 0.96 }}
           animate={{
-            scale: isRevealed ? 1 : 1.03,
-            opacity: isRevealed ? 1 : 0.94,
+            scale: 1,
+            opacity: isRevealed ? 1 : 0.96,
           }}
-          transition={{ duration: 2.0, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           className="relative flex h-[100dvh] w-full items-center justify-center md:w-auto"
         >
           <img
             src={heroLaSeo}
             alt="Acuarela de la fachada exterior y torre de La Seo del Salvador en Zaragoza"
-            className="hero-watercolor-mask h-[100dvh] w-full object-cover object-bottom md:aspect-[3/4] md:w-auto md:max-w-none md:object-contain md:object-bottom"
+            className="hero-watercolor-mask h-[100dvh] w-full object-cover object-top md:aspect-[3/4] md:w-auto md:max-w-none md:object-contain md:object-top"
           />
 
           {/* Velo sutil central para que los nombres destaquen con elegancia */}

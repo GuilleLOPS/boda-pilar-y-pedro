@@ -1,18 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import story1 from '../assets/story-1.jpg';
-import story2 from '../assets/story-2.jpg';
-import story3 from '../assets/story-3.jpg';
+import real1 from '../assets/story-real-1.jpg';
+import real2 from '../assets/story-real-2.jpg';
+import real3 from '../assets/story-real-3.jpg';
+import real4 from '../assets/story-real-4.jpg';
+import real5 from '../assets/story-real-5.jpg';
 import { weddingConfig } from '../config/weddingConfig';
 
 const GALLERY_PHOTOS = [
-  { src: story1, caption: 'Cada paso juntos' },
-  { src: story2, caption: 'Nuestros atardeceres favoritos' },
-  { src: story3, caption: 'Por todo lo que viene' },
+  { src: real1, alt: 'Pilar y Pedro sonriendo frente al mirador' },
+  { src: real4, alt: 'Pilar y Pedro en la bahía de La Concha' },
+  { src: real2, alt: 'Pilar y Pedro de ruta entre la niebla' },
+  { src: real5, alt: 'Pilar y Pedro brindando junto al mar' },
+  { src: real3, alt: 'Pilar y Pedro al atardecer' },
 ];
-
-// Dos bloques de 6 tarjetas por mitad para que el bucle infinito izquierda→derecha no tenga huecos ni en monitores anchos
-const MARQUEE_HALF = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
 
 export const OurStorySection: React.FC = () => {
   const { story } = weddingConfig;
@@ -21,15 +22,14 @@ export const OurStorySection: React.FC = () => {
     <section
       id="historia"
       aria-labelledby="historia-title"
-      className="relative w-full overflow-hidden bg-[#FAF4EC] py-24 sm:py-28"
+      className="relative w-full overflow-hidden bg-[#FAF4EC] py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-4xl px-6">
+      <div className="mx-auto max-w-4xl px-6 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.8 }}
-          className="text-center"
+          transition={{ duration: 0.75 }}
         >
           <p className="font-body-editorial text-[11px] uppercase tracking-[0.38em] text-[#526A7D] sm:text-xs">
             {story.eyebrow}
@@ -38,40 +38,17 @@ export const OurStorySection: React.FC = () => {
             id="historia-title"
             className="font-script mt-2 text-5xl font-light text-[#24313E] sm:text-6xl"
           >
-            {story.title}
+            Pilar &amp; Pedro
           </h2>
         </motion.div>
-
-        {/* Dos capítulos editoriales con letra capitular */}
-        <div className="mt-14 grid gap-10 md:grid-cols-2 md:gap-14">
-          {story.chapters.map((chapter, idx) => (
-            <motion.article
-              key={chapter.heading}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.75, delay: idx * 0.12 }}
-            >
-              <h3 className="font-body-editorial text-sm uppercase tracking-[0.3em] text-[#9D7B56]">
-                {chapter.heading}
-              </h3>
-              <p className="font-body-editorial mt-3 text-lg leading-relaxed text-[#2F3F4F] sm:text-[1.2rem]">
-                <span className="font-script float-left mr-3 pt-1 text-5xl leading-[0.78] text-[#526A7D]">
-                  {chapter.text.charAt(0)}
-                </span>
-                {chapter.text.slice(1)}
-              </p>
-            </motion.article>
-          ))}
-        </div>
       </div>
 
-      {/* Galería dinámica continua pasando de izquierda a derecha */}
+      {/* Carrusel moderno animado con las 5 fotos reales de Pilar y Pedro (sin texto) */}
       <div
-        className="marquee-wrapper relative mt-14 w-full overflow-hidden py-4"
+        className="marquee-wrapper relative mt-10 w-full overflow-hidden py-8"
         aria-label="Galería de fotografías de Pilar y Pedro"
       >
-        {/* Difuminado sutil en bordes izquierdo y derecho */}
+        {/* Difuminado suave en los extremos */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#FAF4EC] to-transparent sm:w-24"
@@ -86,28 +63,32 @@ export const OurStorySection: React.FC = () => {
             <div
               key={dupIndex}
               aria-hidden={dupIndex === 1}
-              className="flex shrink-0 items-center gap-6 pr-6 sm:gap-8 sm:pr-8"
+              className="flex shrink-0 items-center gap-5 pr-5 sm:gap-7 sm:pr-7"
             >
-              {MARQUEE_HALF.map((photo, idx) => (
-                <figure
-                  key={`${dupIndex}-${idx}-${photo.caption}`}
-                  className={`group w-[235px] shrink-0 border border-[#8CA5B8]/35 bg-[#F5EDE2] p-2.5 shadow-[0_14px_34px_rgba(36,49,62,0.08)] transition-transform duration-500 hover:-translate-y-1.5 sm:w-[275px] md:w-[300px] ${
-                    idx % 2 === 1 ? 'sm:translate-y-3' : ''
-                  }`}
-                >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EBF0F4]">
-                    <img
-                      src={photo.src}
-                      alt={photo.caption}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+              {GALLERY_PHOTOS.map((photo, idx) => {
+                const tiltClass =
+                  idx % 3 === 0
+                    ? '-rotate-[2deg] -translate-y-2'
+                    : idx % 3 === 1
+                      ? 'rotate-[1.6deg] translate-y-2.5'
+                      : '-rotate-[1.2deg] translate-y-1';
+
+                return (
+                  <div
+                    key={`${dupIndex}-${idx}-${photo.alt}`}
+                    className={`group w-[220px] shrink-0 border border-[#8CA5B8]/30 bg-[#FAF4EC] p-2 shadow-[0_18px_42px_rgba(36,49,62,0.11)] transition-all duration-500 ease-out hover:z-20 hover:-translate-y-2 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_24px_54px_rgba(36,49,62,0.18)] sm:w-[265px] md:w-[295px] ${tiltClass}`}
+                  >
+                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EBF0F4]">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                    </div>
                   </div>
-                  <figcaption className="mt-2.5 text-center font-body-editorial text-sm italic text-[#526A7D]">
-                    {photo.caption}
-                  </figcaption>
-                </figure>
-              ))}
+                );
+              })}
             </div>
           ))}
         </div>

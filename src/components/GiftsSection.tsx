@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Gift } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { weddingConfig } from '../config/weddingConfig';
 
 export const GiftsSection: React.FC = () => {
@@ -30,10 +30,6 @@ export const GiftsSection: React.FC = () => {
         transition={{ duration: 0.8 }}
         className="mx-auto max-w-xl text-center"
       >
-        <div className="mx-auto mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CA5B8]/50 bg-[#EBF0F4]/60 text-[#526A7D]">
-          <Gift className="h-4 w-4 text-[#9D7B56]" strokeWidth={1.5} />
-        </div>
-
         <p className="font-body-editorial text-[11px] uppercase tracking-[0.38em] text-[#526A7D] sm:text-xs">
           {gifts.eyebrow}
         </p>

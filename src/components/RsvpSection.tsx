@@ -81,7 +81,7 @@ export const RsvpSection: React.FC = () => {
                               : ' (con acompañante)'
                           }`
                         : 'Sí, 1 persona'
-                      : 'No podré ir :('}
+                      : 'No podré ir'}
                   </strong>
                 </p>
                 {weddingAttendance === 'yes' && (
@@ -174,7 +174,7 @@ export const RsvpSection: React.FC = () => {
                   {(
                     [
                       { id: 'yes', label: 'Sí, allí estaré' },
-                      { id: 'no', label: 'No podré ir :(' },
+                      { id: 'no', label: 'No podré ir' },
                     ] as const
                   ).map((opt) => (
                     <button

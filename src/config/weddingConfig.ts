@@ -84,45 +84,47 @@ export const weddingConfig = {
   schedule: {
     eyebrow: 'EL GRAN DÍA · SÁBADO 9 DE OCTUBRE',
     title: 'Itinerario',
-    subtitle: 'Horarios orientativos de una boda de día pensada para disfrutar sin prisas',
+    subtitle: '',
     events: [
       {
         time: '13:00',
         title: 'Ceremonia religiosa',
-        venue: 'Catedral del Salvador (La Seo)',
-        address: 'Plaza de la Seo, 4 · Zaragoza',
-        description:
-          'Os esperamos quince minutos antes para acompañarnos en el altar mayor.',
+        venue: 'La Seo',
+        description: '',
         mapsUrl:
           'https://www.google.com/maps/search/?api=1&query=Catedral+del+Salvador+La+Seo+Plaza+de+la+Seo+4+Zaragoza',
       },
       {
         time: '14:30',
-        title: 'Cóctel de bienvenida',
-        venue: 'NH Collection Gran Hotel de Zaragoza',
-        address: 'Calle de Joaquín Costa, 5 · Zaragoza',
-        description:
-          'A 12 minutos caminando (900 m) desde La Seo por el centro histórico. Primer brindis, aperitivos y música en directo.',
+        title: 'Cóctel',
+        venue: 'Gran Hotel',
+        description: '',
         mapsUrl:
           'https://www.google.com/maps/search/?api=1&query=NH+Collection+Gran+Hotel+Calle+de+Joaquin+Costa+5+Zaragoza',
       },
       {
         time: '16:15',
         title: 'Banquete',
-        venue: 'Salones del Gran Hotel',
-        description: 'Comida tranquila, risas y sobremesa larga entre familia y amigos.',
+        venue: 'Gran Hotel',
+        description: '',
       },
       {
         time: '19:00',
-        title: 'Baile y barra libre',
+        title: 'Baile',
         venue: 'Gran Hotel',
-        description: 'Primer baile, música en vivo y copas hasta medianoche.',
+        description: '',
+      },
+      {
+        time: '20:00',
+        title: 'Fiesta',
+        venue: 'Gran Hotel',
+        description: '',
       },
       {
         time: '00:00',
         title: 'Fin de fiesta',
         venue: 'Gran Hotel',
-        description: 'Última canción y despedida de un día inolvidable.',
+        description: '',
       },
     ] as TimelineEvent[],
   },
