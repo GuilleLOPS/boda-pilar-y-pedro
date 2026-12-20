@@ -95,10 +95,6 @@
   will-change: transform;
 }
 
-.marquee-wrapper:hover .marquee-track-ltr {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .marquee-track-ltr {
     animation: none;

@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin } from 'lucide-react';
 import itinCeremonia from '../assets/itin-ceremonia.jpg';
 import itinCoctel from '../assets/itin-coctel.jpg';
 import itinBanquete from '../assets/itin-banquete.jpg';
@@ -133,17 +132,6 @@ export const ScheduleSection: React.FC = () => {
                     <p className="font-body-editorial text-base italic text-[#526A7D]">
                       {event.venue}
                     </p>
-                    {event.mapsUrl && (
-                      <a
-                        href={event.mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#8CA5B8]/55 bg-[#EBF0F4]/60 px-3.5 py-1 font-body-editorial text-[10px] uppercase tracking-[0.22em] text-[#24313E] transition hover:border-[#526A7D] hover:bg-[#EBF0F4]"
-                      >
-                        <MapPin className="h-3 w-3 text-[#9D7B56]" strokeWidth={1.75} />
-                        <span>Cómo llegar</span>
-                      </a>
-                    )}
                   </motion.div>
                 </li>
               );
