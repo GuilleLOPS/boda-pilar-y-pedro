@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import heroLaSeo from '../assets/hero-la-seo.png';
+import heroLaSeo from '../assets/hero-la-seo-exterior.jpg';
 import { weddingConfig } from '../config/weddingConfig';
 
 interface HeroSectionProps {
@@ -38,16 +38,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
         >
           <img
             src={heroLaSeo}
-            alt="Acuarela de ceremonia nupcial frente al retablo de La Seo"
-            className="hero-watercolor-mask h-[100dvh] w-full object-cover object-center md:aspect-[3/4] md:w-auto md:max-w-none md:object-contain"
+            alt="Acuarela de la fachada exterior y torre de La Seo del Salvador en Zaragoza"
+            className="hero-watercolor-mask h-[100dvh] w-full object-cover object-bottom md:aspect-[3/4] md:w-auto md:max-w-none md:object-contain md:object-bottom"
           />
 
-          {/* Halo superior suave sobre la bóveda para máxima legibilidad sin tapar el retablo */}
+          {/* Halo superior suave sobre el cielo en acuarela para máxima legibilidad */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[32%]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[34%]"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(250,244,236,0.74) 0%, rgba(250,244,236,0.38) 58%, rgba(250,244,236,0) 100%)',
+                'linear-gradient(to bottom, rgba(250,244,236,0.72) 0%, rgba(250,244,236,0.34) 55%, rgba(250,244,236,0) 100%)',
             }}
           />
 
@@ -108,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ isRevealed }) => {
             y: isRevealed ? 0 : 8,
           }}
           transition={{ duration: 0.75, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="font-body-editorial mt-2 text-[11px] italic tracking-[0.22em] text-[#4A5F71]/90 sm:text-sm"
+          className="font-body-editorial mt-2 rounded-full bg-[#FAF4EC]/78 px-4 py-0.5 text-[11px] italic tracking-[0.22em] text-[#24313E]/90 backdrop-blur-[2px] sm:text-sm"
         >
           {weddingConfig.location.subtitle}
         </motion.p>
