@@ -9,23 +9,21 @@ export const RsvpSection: React.FC = () => {
   const { rsvp } = weddingConfig;
 
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
   const [weddingAttendance, setWeddingAttendance] = useState<BinaryChoice>('yes');
   const [preWeddingAttendance, setPreWeddingAttendance] =
     useState<BinaryChoice>('yes');
-  const [address, setAddress] = useState('');
   const [allergies, setAllergies] = useState('');
   const [hasPlusOne, setHasPlusOne] = useState<BinaryChoice>('no');
   const [plusOneName, setPlusOneName] = useState('');
   const [plusOneAllergies, setPlusOneAllergies] = useState('');
-  const [song, setSong] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim()) return;
+    if (!fullName.trim() || !phone.trim()) return;
     setSubmitted(true);
   };
 
@@ -77,7 +75,11 @@ export const RsvpSection: React.FC = () => {
                   <strong className="font-medium text-[#24313E]">
                     {weddingAttendance === 'yes'
                       ? hasPlusOne === 'yes'
-                        ? `Sí, 2 personas${plusOneName.trim() ? ` (con ${plusOneName.trim()})` : ' (con acompañante)'}`
+                        ? `Sí, 2 personas${
+                            plusOneName.trim()
+                              ? ` (con ${plusOneName.trim()})`
+                              : ' (con acompañante)'
+                          }`
                         : 'Sí, 1 persona'
                       : 'No podré ir :('}
                   </strong>
@@ -86,13 +88,16 @@ export const RsvpSection: React.FC = () => {
                   <p>
                     Preboda (Viernes 8):{' '}
                     <strong className="font-medium text-[#24313E]">
-                      {preWeddingAttendance === 'yes' ? 'Sí, me apunto' : 'No podré ir'}
+                      {preWeddingAttendance === 'yes'
+                        ? 'Sí, me apunto'
+                        : 'No podré ir'}
                     </strong>
                   </p>
                 )}
               </div>
               <p className="font-body-editorial mt-4 text-xs italic text-[#526A7D]/85">
-                (Modo vista previa: aún pendiente de conectar con envío por correo o Google Sheets.)
+                (Modo vista previa: aún pendiente de conectar con envío por correo
+                o Google Sheets.)
               </p>
               <button
                 type="button"
@@ -123,48 +128,47 @@ export const RsvpSection: React.FC = () => {
                 />
               </div>
 
-              {/* 2. Email y 3. Teléfono */}
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="rsvp-email"
-                    className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                  >
-                    Email *
-                  </label>
-                  <input
-                    id="rsvp-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nombre@ejemplo.com"
-                    className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="rsvp-phone"
-                    className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                  >
-                    Teléfono *
-                  </label>
-                  <input
-                    id="rsvp-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Ej. 600 123 456"
-                    className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                  />
-                </div>
+              {/* 2. Teléfono */}
+              <div>
+                <label
+                  htmlFor="rsvp-phone"
+                  className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
+                >
+                  Teléfono *
+                </label>
+                <input
+                  id="rsvp-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Ej. 600 123 456"
+                  className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
+                />
               </div>
 
-              {/* 4. Boda Sábado 9 de octubre (por defecto Sí, allí estaré) */}
+              {/* 3. Dirección */}
+              <div>
+                <label
+                  htmlFor="rsvp-address"
+                  className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
+                >
+                  Dirección
+                </label>
+                <input
+                  id="rsvp-address"
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Calle, número, piso, código postal y ciudad"
+                  className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
+                />
+              </div>
+
+              {/* 4. ¿Podré ir? (Boda · Sábado 9 de octubre) */}
               <div>
                 <span className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]">
-                  Boda · Sábado 9 de octubre
+                  ¿Podré ir? · Boda Sábado 9 de octubre
                 </span>
                 <div className="mt-2.5 grid grid-cols-2 gap-3">
                   {(
@@ -200,7 +204,7 @@ export const RsvpSection: React.FC = () => {
                   {/* 5. Preboda Viernes 8 de octubre */}
                   <div>
                     <span className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]">
-                      Preboda · Viernes 8 de octubre (20:00 h)
+                      ¿Preboda? · Viernes 8 de octubre (20:00 h)
                     </span>
                     <div className="mt-2.5 grid grid-cols-2 gap-3">
                       {(
@@ -225,25 +229,7 @@ export const RsvpSection: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* 6. Dirección */}
-                  <div>
-                    <label
-                      htmlFor="rsvp-address"
-                      className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                    >
-                      Dirección
-                    </label>
-                    <input
-                      id="rsvp-address"
-                      type="text"
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Calle, número, piso, código postal y ciudad"
-                      className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                    />
-                  </div>
-
-                  {/* 7. Alergias o intolerancias */}
+                  {/* 6. Alergias o intolerancias */}
                   <div>
                     <label
                       htmlFor="rsvp-allergies"
@@ -261,7 +247,7 @@ export const RsvpSection: React.FC = () => {
                     />
                   </div>
 
-                  {/* 8. ¿Vienes con acompañante? (por defecto No) */}
+                  {/* 7. Acompañante (por defecto No) */}
                   <div>
                     <span className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]">
                       ¿Vienes con acompañante?
@@ -289,7 +275,6 @@ export const RsvpSection: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Si pulsa Sí: Nombre y alergias del acompañante */}
                   {hasPlusOne === 'yes' && (
                     <div className="grid items-end gap-5 border-l-2 border-[#9D7B56]/45 pl-4 sm:grid-cols-2">
                       <div>
@@ -326,28 +311,10 @@ export const RsvpSection: React.FC = () => {
                       </div>
                     </div>
                   )}
-
-                  {/* 9. Canción para la fiesta */}
-                  <div>
-                    <label
-                      htmlFor="rsvp-song"
-                      className="block font-body-editorial text-xs uppercase tracking-[0.24em] text-[#526A7D]"
-                    >
-                      Canción para la fiesta
-                    </label>
-                    <input
-                      id="rsvp-song"
-                      type="text"
-                      value={song}
-                      onChange={(e) => setSong(e.target.value)}
-                      placeholder="¿Qué tema no puede faltar?"
-                      className="mt-1.5 w-full border-b border-[#8CA5B8]/60 bg-transparent py-2 font-body-editorial text-lg text-[#24313E] placeholder:text-[#8CA5B8]/70 focus:border-[#526A7D] focus:outline-none"
-                    />
-                  </div>
                 </>
               )}
 
-              {/* 10. Mensaje para Pilar y Pedro (visible tanto si va como si no) */}
+              {/* 8. Mensaje para Pilar y Pedro */}
               <div>
                 <label
                   htmlFor="rsvp-message"

@@ -12,7 +12,10 @@ export interface StayOption {
   note: string;
   distance: string;
   tag: string;
+  category: 'discount' | '5star' | '4star' | 'budget' | 'groups';
+  discountCode?: string;
   url?: string;
+  ctaLabel?: string;
 }
 
 export interface CitySpot {
@@ -130,40 +133,66 @@ export const weddingConfig = {
       'Tanto La Seo como el Gran Hotel están en pleno centro histórico, así que podéis moveros cómodamente caminando durante todo el fin de semana.',
     hotels: [
       {
+        name: 'Palafox Hoteles',
+        category: 'discount',
+        tag: '10% dto · Invitados',
+        distance: 'Válido para estancias de viernes a domingo',
+        note: 'Para los que necesitéis alojamiento para nuestra boda, Palafox Hoteles nos ofrece un 10% de descuento reservando directamente en su web.',
+        discountCode: 'WEDD2027',
+        url: 'https://www.palafoxhoteles.com/',
+        ctaLabel: 'Reservar en Palafox Hoteles',
+      },
+      {
         name: 'NH Collection Gran Hotel',
-        tag: 'Lugar del banquete',
+        category: '5star',
+        tag: '5★ · Lugar del banquete',
         distance: 'Mismo edificio de la celebración',
         note: 'Calle Joaquín Costa, 5. Comodidad total al terminar la fiesta.',
         url: 'https://www.nh-collection.com/es/hotel/nh-collection-gran-hotel-de-zaragoza',
+        ctaLabel: 'Ver hotel',
       },
       {
         name: 'Hotel Alfonso',
-        tag: 'Céntrico · 4★',
+        category: '4star',
+        tag: '4★ · Céntrico',
         distance: 'A 6 min a pie del Gran Hotel',
         note: 'En pleno Coso, ideal para combinar preboda, ceremonia y paseo por el centro.',
       },
       {
         name: 'Catalonia El Pilar',
-        tag: 'Casco histórico · 4★',
+        category: '4star',
+        tag: '4★ · Casco histórico',
         distance: 'A 3 min a pie de La Seo',
         note: 'Junto a la Plaza del Pilar, perfecto si priorizáis estar a un paso de la iglesia.',
       },
       {
         name: 'B&B HOTEL Zaragoza Centro',
+        category: 'budget',
         tag: 'Práctico y cómodo',
         distance: 'Junto al Puente de Piedra · ~7 min de La Seo',
         note: 'Calle de Sobrarbe, 2. Buena opción práctica y económica a un paseo del casco histórico.',
         url: 'https://www.hotel-bb.com/es/hotel/zaragoza-centro',
+        ctaLabel: 'Ver hotel',
+      },
+      {
+        name: 'Apartamentos turísticos Almada',
+        category: 'groups',
+        tag: 'Apartamentos · Grupos',
+        distance: 'Zaragoza centro',
+        note: 'Apartamentos turísticos recomendados si venís en grupo o familia y preferís compartir estancia.',
+        url: 'https://share.google/FkvgBCnPxzBspvQGU',
+        ctaLabel: 'Ver apartamentos Almada',
+      },
+      {
+        name: 'Apartamentos en Airbnb para grupos',
+        category: 'groups',
+        tag: 'Grupos y familias',
+        distance: 'Del 8 al 10 de octubre de 2027',
+        note: 'Si venís varios amigos o en familia y preferís buscar piso en el centro o junto a la Plaza del Pilar.',
+        url: 'https://www.airbnb.es/s/Zaragoza--Espa%C3%B1a/homes?checkin=2027-10-08&checkout=2027-10-10&adults=4',
+        ctaLabel: 'Buscar pisos en Airbnb',
       },
     ] as StayOption[],
-    airbnbGroups: {
-      tag: 'Grupos y familias',
-      title: 'Apartamentos en Airbnb para grupos',
-      description:
-        'Si venís varios amigos o en familia y preferís compartir piso en el centro o junto a la Plaza del Pilar, hay muy buenas opciones para grupos del 8 al 10 de octubre.',
-      url: 'https://www.airbnb.es/s/Zaragoza--Espa%C3%B1a/homes?checkin=2027-10-08&checkout=2027-10-10&adults=4',
-      cta: 'Buscar pisos en Airbnb',
-    },
     spots: [
       {
         title: 'El Tubo y Plaza Santa Marta',
@@ -196,6 +225,6 @@ export const weddingConfig = {
     message:
       'Vuestra presencia en Zaragoza es lo más importante para nosotros. Si aun así queréis tener un detalle para ayudarnos con nuestro próximo gran viaje, os dejamos nuestro número de cuenta.',
     holder: 'Pilar y Pedro',
-    iban: 'ES00 0000 0000 00 0000000000',
+    iban: 'ES50 0049 7445 1120 1007 6722',
   },
 } as const;
